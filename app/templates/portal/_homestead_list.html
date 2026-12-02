@@ -1,0 +1,19 @@
+{# Expects `sites`. Lists published Homesteads with canonical links and tag links. #}
+{% if sites %}
+<ul class="plain homestead-list">
+  {% for site in sites %}
+  {% set segment = site.category if site.category in neighbourhood_keys else fallback_neighbourhood %}
+  <li>
+    <a href="{{ url_for('websites.view', neighbourhood=segment, site_number=site.site_number) }}"><strong>{{ site.published_title or 'Untitled Homestead' }}</strong></a>
+    <span class="small">({{ segment }})</span>
+    {% if site.tags %}
+    <br><span class="small">Tags:
+      {% for t in site.tags %}<a href="{{ url_for('portal.tag', tag=t) }}">{{ t }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    </span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No Homesteads here yet.</p>
+{% endif %}

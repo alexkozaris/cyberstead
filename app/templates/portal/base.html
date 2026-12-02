@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Cyberstead - Your Home on the World Wide Web{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body class="portal">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <a class="logo" href="{{ url_for('portal.index') }}" aria-label="Cyberstead home">
+    <svg class="logo-globe" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Cyberstead globe and house logo">
+      <defs>
+        <radialGradient id="globe-fill" cx="35%" cy="30%" r="75%">
+          <stop offset="0" stop-color="#9fd8ff"/>
+          <stop offset="1" stop-color="#0a3d91"/>
+        </radialGradient>
+      </defs>
+      <circle cx="28" cy="28" r="26" fill="url(#globe-fill)" stroke="#001a4d" stroke-width="2"/>
+      <ellipse cx="28" cy="28" rx="11" ry="26" fill="none" stroke="#cfe9ff" stroke-width="1"/>
+      <line x1="2" y1="28" x2="54" y2="28" stroke="#cfe9ff" stroke-width="1"/>
+      <path d="M6 16 Q28 24 50 16 M6 40 Q28 32 50 40" fill="none" stroke="#cfe9ff" stroke-width="1"/>
+      <polygon points="28,12 42,26 14,26" fill="#ffcc00" stroke="#663300" stroke-width="1.5"/>
+      <rect x="18" y="26" width="20" height="14" fill="#ffffff" stroke="#663300" stroke-width="1.5"/>
+      <rect x="25" y="31" width="6" height="9" fill="#cc3300"/>
+    </svg>
+    <span class="logo-text">Cyber<span class="logo-text-b">stead</span></span>
+  </a>
+  <p class="tagline">Your Homestead on the World Wide Web!</p>
+  <div class="session">
+    {% if current_user.is_authenticated %}
+      Signed in as <strong>{{ current_user.username }}</strong>
+      <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="bevel-button">Log Out</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Log In</a> |
+      <a href="{{ url_for('auth.register') }}">Claim Your Homestead</a>
+    {% endif %}
+  </div>
+</header>
+
+<nav class="directory-nav" aria-label="Main">
+  <ul>
+    <li><a href="{{ url_for('portal.index') }}">Home</a></li>
+    <li><a href="{{ url_for('portal.index') }}#neighbourhoods">Explore the Neighbourhood</a></li>
+    <li><a href="{{ url_for('portal.whats_new') }}">What's New</a></li>
+    <li><a href="{{ url_for('portal.index') }}#neighbourhood-watch">Neighbourhood Watch</a></li>
+    {% if not current_user.is_authenticated %}
+    <li><a href="{{ url_for('auth.register') }}">Claim Your Homestead</a></li>
+    {% elif current_user.website %}
+    <li><a href="{{ url_for('portal.dashboard') }}">Dashboard</a></li>
+    <li><a href="{{ url_for('editor.edit') }}">My Homestead</a></li>
+    <li><a href="{{ url_for('connections.index') }}">My Neighbours</a></li>
+    {% else %}
+    <li><a href="{{ url_for('portal.dashboard') }}">Dashboard</a></li>
+    <li><a href="{{ url_for('editor.claim') }}">Claim Your Homestead</a></li>
+    {% endif %}
+  </ul>
+</nav>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="flashes" role="status">
+  {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main id="main" class="page">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <hr>
+  <p class="badges">
+    <span class="badge-88x31" title="Best Viewed at 800x600">Best Viewed<br>at 800x600</span>
+    <span class="badge-88x31 badge-alt" title="Built with Kiro">Built with<br>Kiro</span>
+    <span class="badge-88x31 badge-green" title="Y2K Compliant">Y2K<br>Compliant</span>
+  </p>
+  <p>&copy; 1998-2026 Cyberstead. Made for the World Wide Web.</p>
+  <p class="small">
+    <a href="{{ url_for('portal.index') }}">Home</a> |
+    <a href="{{ url_for('portal.index') }}#neighbourhoods">Neighbourhoods</a> |
+    <a href="{{ url_for('portal.whats_new') }}">What's New</a>
+  </p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{% extends "portal/base.html" %}
+{% block title %}Webmaster Control Panel - Cyberstead{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/editor.css') }}">{% endblock %}
+{% macro field_error(name) %}{% if errors.get(name) %}<p class="field-error" role="alert">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro select(name, label, choices, current) %}
+<label for="{{ name }}">{{ label }}</label>
+<select id="{{ name }}" name="{{ name }}">
+  {% for c in choices %}<option value="{{ c }}"{% if c == current %} selected{% endif %}>{{ c }}</option>{% endfor %}
+</select>
+{{ field_error(name) }}
+{% endmacro %}
+{% block content %}
+<section class="panel editor-panel">
+  <h1 class="panel-title">Webmaster Control Panel</h1>
+  <p class="small">
+    Homestead #{{ website.site_number }} |
+    Neighbourhood: <strong>{{ website.category }}</strong> (permanent) |
+    Status: <strong>{% if website.is_published %}PUBLISHED{% else %}NOT PUBLISHED{% endif %}</strong>
+    {% if website.is_published %}| <a href="{{ url_for('websites.view', neighbourhood=website.category, site_number=website.site_number) }}">View your public page</a>{% endif %}
+  </p>
+  {% if errors %}<p class="form-error" role="alert">Please fix the problems marked below. Nothing was saved.</p>{% endif %}
+
+  <form method="post" action="{{ url_for('editor.save') }}" id="editor-form" class="editor-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <fieldset>
+      <legend>Page Content</legend>
+      <label for="title">Homestead title</label>
+      <input type="text" id="title" name="title" maxlength="120" value="{{ title }}">
+      {{ field_error('title') }}
+      <label for="content_md">Page text (Markdown)</label>
+      <textarea id="content_md" name="content_md" rows="16" cols="70">{{ content_md }}</textarea>
+      {{ field_error('content_md') }}
+      <p class="small">Markdown only: **bold**, *italic*, # Headings, [links](https://example.com). Raw HTML is removed.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Look and Feel</legend>
+      <div class="control-grid">
+        {{ select('background', 'Background', options.background, custom.background) }}
+        {{ select('font', 'Font', options.font, custom.font) }}
+        {{ select('banner', 'Banner', options.banner, custom.banner) }}
+        {{ select('divider', 'Dividers', options.divider, custom.divider) }}
+        {{ select('counter', 'Visitor counter', options.counter, custom.counter) }}
+        <label for="palette">Colour palette</label>
+        <select id="palette" name="palette" data-palettes='{{ palettes|tojson }}'>
+          <option value="">(custom colours)</option>
+          {% for p in palettes %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="colour-row">
+        {% for key in colour_keys %}
+        <label for="colour_{{ key }}">{{ key|capitalize }}
+          <input type="color" id="colour_{{ key }}" name="colour_{{ key }}" value="{{ custom.colours[key] }}">
+        </label>
+        {{ field_error('colours.' ~ key) }}
+        {% endfor %}
+      </div>
+      {{ field_error('colours') }}
+      <label for="marquee">Marquee text (max {{ limits.marquee }} characters)</label>
+      <input type="text" id="marquee" name="marquee" maxlength="{{ limits.marquee }}" value="{{ custom.marquee }}">
+      {{ field_error('marquee') }}
+    </fieldset>
+
+    <fieldset class="worse-box">
+      <legend>Feeling Brave?</legend>
+      <button type="button" id="make-it-worse" class="make-it-worse">Make It Worse</button>
+      <button type="button" id="revert-to-saved">Revert to saved</button>
+      <p class="small">Randomises looks only. Your title and text are never changed, and nothing is public until you Publish.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Decorations (up to {{ limits.decorations }})</legend>
+      {% for d in options.decorations %}
+      <label class="check"><input type="checkbox" name="decorations" value="{{ d }}"{% if d in custom.decorations %} checked{% endif %}> {{ d }}</label>
+      {% endfor %}
+      {{ field_error('decorations') }}
+    </fieldset>
+
+    <fieldset>
+      <legend>88x31 Badges (up to {{ limits.badges }})</legend>
+      {% for b in options.badges %}
+      <label class="check"><input type="checkbox" name="badges" value="{{ b }}"{% if b in custom.badges %} checked{% endif %}> {{ b }}</label>
+      {% endfor %}
+      {{ field_error('badges') }}
+    </fieldset>
+
+    <fieldset>
+      <legend>Extras</legend>
+      <label class="check"><input type="checkbox" name="webring_panel"{% if custom.webring_panel %} checked{% endif %}> Show webring panel</label>
+      <label class="check"><input type="checkbox" name="guestbook"{% if custom.guestbook %} checked{% endif %}> Guestbook</label>
+    </fieldset>
+
+    <div class="editor-actions">
+      <button type="submit" formaction="{{ url_for('editor.save') }}">Save Draft</button>
+      <button type="submit" formaction="{{ url_for('editor.publish') }}">Publish</button>
+      {% if website.is_published %}
+      <button type="submit" formaction="{{ url_for('editor.unpublish') }}">Unpublish</button>
+      {% endif %}
+      {% if website.is_published and website.classification_pending %}
+      <button type="submit" formaction="{{ url_for('editor.reclassify') }}">Reclassify</button>
+      {% endif %}
+    </div>
+    <p class="small">Saving only changes your draft. Nothing is public until you publish.</p>
+  </form>
+</section>
+
+<section class="panel editor-panel" id="preview-pane">
+  <h2 class="panel-title">Preview</h2>
+  <p class="small" id="preview-status" role="status">Showing your saved draft. Changes appear here as you make them. Nothing is saved or public until you say so.</p>
+  <p class="small"><button type="button" id="preview-refresh">Refresh Preview</button></p>
+  <iframe id="preview-frame" class="preview-frame" title="Preview of your Homestead"
+          sandbox="" src="{{ url_for('editor.preview') }}"
+          data-preview-url="{{ url_for('editor.preview') }}"></iframe>
+</section>
+<script type="application/json" id="catalogue-data">{{ catalogue|tojson }}</script>
+<script src="{{ url_for('static', filename='js/customisation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/editor-preview.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/make-it-worse.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "portal/base.html" %}
+{% block title %}Claim Your Homestead - Cyberstead{% endblock %}
+{% block content %}
+<section class="panel auth-panel">
+  <h1 class="panel-title">Claim Your Homestead</h1>
+  <p>Register as a Webmaster. It's free, and always will be!</p>
+  <form method="post" class="form-grid" action="{{ url_for('auth.register', next=request.args.get('next')) }}">
+    {{ form.hidden_tag() }}
+    {{ form.username.label }} {{ form.username(autocomplete="username", maxlength=32) }}
+    {% for error in form.username.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+    {{ form.password.label }} {{ form.password(autocomplete="new-password") }}
+    {% for error in form.password.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+    <div class="form-actions"><button type="submit">Register</button></div>
+  </form>
+  <p class="small">Already a Webmaster? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}

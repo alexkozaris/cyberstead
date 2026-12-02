@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><path id="s" d="M0-6L1.5-1.5L6 0L1.5 1.5L0 6L-1.5 1.5L-6 0L-1.5-1.5Z"/></defs>
+<g fill="#ffffff" stroke="#000066" stroke-opacity="0.7" stroke-width="0.8">
+<circle cx="12" cy="20" r="1.6"/><circle cx="50" cy="8" r="1.2"/><circle cx="96" cy="30" r="1.8"/><circle cx="30" cy="62" r="1.2"/>
+<circle cx="76" cy="70" r="1.6"/><circle cx="116" cy="96" r="1.2"/><circle cx="14" cy="104" r="1.8"/><circle cx="60" cy="116" r="1.2"/><circle cx="104" cy="58" r="1"/>
+</g>
+<use href="#s" x="64" y="40" fill="#ffff99" stroke="#000066" stroke-opacity="0.7" stroke-width="0.8"/>
+<use href="#s" x="22" y="86" fill="#ffffff" stroke="#000066" stroke-opacity="0.7" stroke-width="0.8"/>
+<use href="#s" x="108" y="12" fill="#99ddff" stroke="#000066" stroke-opacity="0.7" stroke-width="0.8"/>
+</svg>

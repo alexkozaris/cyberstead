@@ -1,0 +1,58 @@
+{% extends "homestead/base_homestead.html" %}
+{#-
+  Public Homestead page.
+
+  Context (in addition to base_homestead.html):
+    site          the Website (only site.site_number is used here)
+    title         published title (plain text, autoescaped)
+    content_html  render_markdown(published_content_md): sanitised Markup
+    theme         validated customisation dict
+    visitor_count int (used by the 6.2 counter)
+    ring          webring navigation data or None (used by the 6.2 panel)
+
+  Components come from homestead/components/components.html (task 6.2).
+  Task 6.3 supplies the context; the webring panel is task 10.3.
+-#}
+{% set page_title = title %}
+
+{% from "homestead/components/components.html" import banner, visitor_counter, badges, divider, marquee, decorations, webring_panel, guestbook %}
+
+{% block homestead_body %}
+  <div class="homestead-decorations" aria-hidden="true">{% block decorations %}{{ decorations(theme.decorations) }}{% endblock %}</div>
+
+  {% block banner %}{{ banner(theme.banner) }}{% endblock %}
+
+  <header class="homestead-header">
+    <h1 class="homestead-title">{{ title }}</h1>
+    {% block marquee %}{{ marquee(theme.marquee) }}{% endblock %}
+  </header>
+
+  {% block divider_top %}{{ divider(theme.divider) }}{% endblock %}
+
+  <main class="homestead-content">
+    {{ content_html }}
+  </main>
+
+  {% block divider_bottom %}{{ divider(theme.divider) }}{% endblock %}
+
+  {% block guestbook %}{{ guestbook(guestbook_entries, site, current_user.is_authenticated and site.is_published, current_user.is_authenticated and current_user.id == site.owner_id, current_user.id if current_user.is_authenticated else none, guestbook_error, 300, url_for('auth.login'), canonical) }}{% endblock %}
+
+  {% block counter %}{{ visitor_counter(theme.counter, visitor_count) }}{% endblock %}
+
+  {% block badges %}{{ badges(theme.badges) }}{% endblock %}
+{% endblock %}
+
+{% block homestead_footer %}
+  <footer class="cyberstead-footer">
+    {% block webring %}{{ webring_panel(ring) }}{% endblock %}
+    {% if can_request %}
+    <form class="neighbour-request" method="post" action="{{ url_for('connections.request_neighbour', site_number=site.site_number) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="neighbour-request-button">Request to be Neighbours</button>
+    </form>
+    {% endif %}
+    <p class="cyberstead-footer-line">
+      Homestead #{{ site.site_number }} on <a href="/">Cyberstead</a>
+    </p>
+  </footer>
+{% endblock %}

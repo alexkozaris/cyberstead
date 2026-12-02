@@ -1,0 +1,89 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<div class="announce">
+  <strong>NEW!</strong> Welcome to Cyberstead, the friendly neighbourhood of personal homepages.
+  {% if not current_user.is_authenticated %}
+  <a href="{{ url_for('auth.register') }}">Claim Your Homestead today!</a>
+  {% elif current_user.website %}
+  <a href="{{ url_for('editor.edit') }}">Tend your Homestead.</a>
+  {% else %}
+  <a href="{{ url_for('editor.claim') }}">Claim Your Homestead today!</a>
+  {% endif %}
+</div>
+
+<div class="columns">
+  <div class="col-main">
+    <section class="panel" id="neighbourhoods">
+      <h2 class="panel-title">Explore the Neighbourhood</h2>
+      <ul class="directory">
+        {% for n in neighbourhoods %}
+        <li>
+          <a href="{{ url_for('portal.neighbourhood', key=n.key) }}"><strong>{{ n.key }}</strong></a>
+          <span class="count">({{ counts.get(n.key, 0) }})</span><br>
+          <span class="small">{{ n.tagline }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel" id="neighbourhood-watch">
+      <h2 class="panel-title">Neighbourhood Watch</h2>
+      {% if watch %}
+      <ul class="plain">
+        {% for rec in watch %}
+        {% set site = rec.website %}
+        {% set segment = site.category if site.category in neighbourhood_keys else fallback_neighbourhood %}
+        <li>
+          <a href="{{ url_for('websites.view', neighbourhood=segment, site_number=site.site_number) }}"><strong>{{ site.published_title or 'Untitled Homestead' }}</strong></a>
+          <span class="small">({{ segment }})</span><br>
+          <span class="small">{{ rec.explanation }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No Homesteads to recommend yet. Publish yours and the Neighbourhood Watch will get to work!</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-side">
+    <section class="panel" id="whats-new">
+      <h2 class="panel-title">What's New</h2>
+      {% if recent %}
+      <ul class="plain">
+        {% for item in recent %}
+        {% set segment = item.website.category if item.website.category in neighbourhood_keys else fallback_neighbourhood %}
+        <li>{{ item.created_at.strftime('%d %b %Y') }}: <a href="{{ url_for('websites.view', neighbourhood=segment, site_number=item.website.site_number) }}"><strong>{{ item.website.published_title or 'Untitled Homestead' }}</strong></a> - {{ item.summary }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>Nothing new yet. Be the first Webmaster to publish!</p>
+      {% endif %}
+      <p class="small"><a href="{{ url_for('portal.whats_new') }}">more...</a></p>
+    </section>
+
+    <section class="panel" id="stats">
+      <h2 class="panel-title">Cyberstead Statistics</h2>
+      <ul class="plain">
+        <li>Homesteads: <strong>{{ stats.homesteads }}</strong></li>
+        <li>Webmasters: <strong>{{ stats.webmasters }}</strong></li>
+        <li>Webrings: <strong>{{ stats.webrings }}</strong></li>
+      </ul>
+    </section>
+
+    <section class="panel promo" aria-label="Announcement">
+      <p><em>Permanently under construction!</em></p>
+    </section>
+    <section class="panel" id="banner-exchange" aria-labelledby="banner-exchange-title">
+      <h2 class="panel-title" id="banner-exchange-title">Cyberstead Banner Exchange</h2>
+      <ul class="plain banner-exchange">
+        <li><a class="promo-banner promo-banner-ring" href="{{ url_for('auth.register') if not current_user.is_authenticated else url_for('connections.index') }}"><span class="promo-banner-big">JOIN A WEBRING!</span><span class="promo-banner-small">Befriend your Neighbours today</span></a></li>
+        <li><a class="promo-banner promo-banner-watch" href="{{ url_for('portal.index') }}#neighbourhood-watch"><span class="promo-banner-big">NEIGHBOURHOOD WATCH</span><span class="promo-banner-small">Sites you might like</span></a></li>
+        <li><a class="promo-banner promo-banner-new" href="{{ url_for('portal.whats_new') }}"><span class="promo-banner-big">WHAT'S NEW?</span><span class="promo-banner-small">Fresh pages, hot off the server</span></a></li>
+        <li><a class="promo-banner promo-banner-web" href="{{ url_for('auth.register') if not current_user.is_authenticated else url_for('editor.edit' if current_user.website else 'editor.claim') }}"><span class="promo-banner-big">FREE HOMESTEADS</span><span class="promo-banner-small">Claim yours, no HTML needed</span></a></li>
+      </ul>
+      <p class="small">Banners rotate never. Link exchange is always open.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,236 @@
+/* Cyberstead public Homesteads.
+   Loaded only by homestead/base_homestead.html. Never loaded with portal CSS.
+   Theme values arrive as CSS custom properties set on body.homestead-body:
+   --bg --text --heading --link --visited --font (all server-validated). */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body.homestead-body {
+  margin: 0;
+  padding: 12px 8px;
+  background-color: var(--bg, #ffffff);
+  color: var(--text, #000000);
+  font-family: var(--font, "Times New Roman", Times, serif);
+  font-size: 16px;
+  line-height: 1.4;
+  background-attachment: scroll; /* stationary tiles; no parallax */
+}
+
+/* ---------- Page layout: centred, fixed-width, amateur-site style ---------- */
+
+.homestead-page {
+  box-sizing: border-box;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  overflow-wrap: break-word;
+}
+
+.homestead-header {
+  text-align: center;
+}
+
+.homestead-title {
+  margin: 12px 0 6px;
+  color: var(--heading, #000000);
+  font-size: 2.6em;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.homestead-title::before {
+  content: "\2605 ";
+}
+
+.homestead-title::after {
+  content: " \2605";
+}
+
+.homestead-content {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border: 3px double var(--heading, #000000);
+}
+
+.homestead-content h1,
+.homestead-content h2,
+.homestead-content h3,
+.homestead-content h4,
+.homestead-content h5,
+.homestead-content h6 {
+  color: var(--heading, #000000);
+  text-align: center;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.homestead-content h1 { font-size: 2em; text-transform: uppercase; }
+.homestead-content h2 { font-size: 1.6em; font-style: italic; }
+.homestead-content h3 { font-size: 1.3em; text-decoration: underline; }
+
+.homestead-content h2::before { content: "~* "; }
+.homestead-content h2::after { content: " *~"; }
+
+.homestead-content hr {
+  border: 0;
+  border-top: 4px ridge var(--heading, #000000);
+  margin: 16px 0;
+}
+
+.homestead-content blockquote {
+  margin: 12px 24px;
+  padding: 4px 12px;
+  border-left: 6px solid var(--heading, #000000);
+}
+
+.homestead-content pre,
+.homestead-content code {
+  font-family: "Courier New", Courier, monospace;
+}
+
+.homestead-content pre {
+  overflow-x: auto;
+  padding: 8px;
+  border: 2px inset var(--heading, #808080);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.homestead-content table {
+  max-width: 100%;
+  margin: 12px auto;
+  border-collapse: collapse;
+  border: 2px outset var(--heading, #808080);
+}
+
+.homestead-content th,
+.homestead-content td {
+  padding: 4px 8px;
+  border: 1px solid var(--heading, #808080);
+}
+
+/* ---------- Links ---------- */
+
+.homestead-page a:link,
+.homestead-content a:link {
+  color: var(--link, #0000ee);
+}
+
+.homestead-page a:visited,
+.homestead-content a:visited {
+  color: var(--visited, #551a8b);
+}
+
+.homestead-page a:hover {
+  text-decoration: underline overline;
+}
+
+/* ---------- Background patterns (seamless tiles, stationary) ---------- */
+/* Selector names must equal the keys in customisation.OPTIONS["background"]
+   (tests/test_background_css.py enforces this). Patterns are layered over --bg
+   and use both light and dark marks so they stay visible on any colour.
+   Tiles are CSS gradients or small local SVGs in static/images/backgrounds/.
+   Nothing here animates or scrolls with the page. */
+
+body.bg-solid { background-image: none; }
+
+body.bg-starfield {
+  background-image: url("../images/backgrounds/starfield.svg");
+  background-size: 128px 128px;
+}
+
+body.bg-flames {
+  background-image: url("../images/backgrounds/flames.svg");
+  background-size: 48px 64px;
+}
+
+body.bg-checkerboard {
+  background-image: conic-gradient(
+    rgba(0, 0, 0, 0.35) 0 25%, rgba(255, 255, 255, 0.4) 0 50%,
+    rgba(0, 0, 0, 0.35) 0 75%, rgba(255, 255, 255, 0.4) 0);
+  background-size: 48px 48px;
+}
+
+body.bg-brick {
+  background-image: url("../images/backgrounds/brick.svg");
+  background-size: 64px 32px;
+}
+
+body.bg-marble {
+  background-image: url("../images/backgrounds/marble.svg");
+  background-size: 200px 200px;
+}
+
+body.bg-brushed-metal {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 1px, rgba(0, 0, 0, 0.22) 1px 2px, transparent 2px 3px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.28) 50%, rgba(0, 0, 0, 0.14));
+  background-size: auto, 100% 90px;
+}
+
+body.bg-clouds {
+  background-image: url("../images/backgrounds/clouds.svg");
+  background-size: 200px 120px;
+}
+
+body.bg-circuit-board {
+  background-image:
+    linear-gradient(90deg, rgba(0, 255, 120, 0.5) 2px, transparent 2px),
+    linear-gradient(rgba(0, 255, 120, 0.5) 2px, transparent 2px),
+    radial-gradient(circle at 25px 25px, rgba(255, 215, 0, 0.9) 3px, transparent 4px);
+  background-size: 50px 50px;
+}
+
+body.bg-neon-geometry {
+  background-image:
+    linear-gradient(135deg, rgba(255, 0, 255, 0.5) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(0, 255, 255, 0.5) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(255, 255, 0, 0.4) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(0, 255, 0, 0.4) 25%, transparent 25%);
+  background-size: 60px 60px;
+}
+
+body.bg-rainbow-gradient {
+  background-image: linear-gradient(
+    90deg,
+    #ff0000, #ff9900, #ffff00, #33cc33, #0099ff, #6633cc, #ff00cc
+  );
+  background-size: 100% 100%;
+  background-attachment: fixed;
+}
+
+body.bg-paw-prints {
+  background-image: url("../images/backgrounds/paw-prints.svg");
+  background-size: 96px 96px;
+}
+
+/* ---------- Cyberstead footer: self-contained, readable under any theme ---------- */
+
+.cyberstead-footer {
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 16px auto 8px;
+  padding: 6px 10px;
+  border: 2px outset #c0c0c0;
+  background: #000000;
+  color: #ffffff;
+  font: 12px/1.4 Verdana, Geneva, sans-serif;
+  text-align: center;
+}
+
+.cyberstead-footer a:link { color: #66ccff; }
+.cyberstead-footer a:visited { color: #cc99ff; }
+
+.cyberstead-footer-line {
+  margin: 4px 0;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+  .homestead-page { padding: 4px; }
+  .homestead-title { font-size: 1.9em; }
+  .homestead-content { padding: 6px 8px; }
+  .homestead-content blockquote { margin: 8px 8px; }
+}

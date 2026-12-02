@@ -1,0 +1,153 @@
+{#-
+  Reusable retro components for public Homesteads (task 6.2).
+
+  Every macro takes only validated values from services.customisation (option
+  keys from OPTIONS) and emits CSS class names built from those keys. Free text
+  (marquee) is autoescaped. Styles live in static/css/components.css.
+  All decorative output is aria-hidden / empty-alt; none of it is needed to
+  read or use the page.
+-#}
+
+{# ---- 1. Under-construction banner: banner in OPTIONS["banner"] ---- #}
+{% macro banner(kind) %}
+{%- if kind and kind != "none" -%}
+{%- set texts = {
+  "construction": "UNDER CONSTRUCTION",
+  "permanent": "PERMANENTLY UNDER CONSTRUCTION",
+  "warning-sign": "WARNING: WEBMASTER AT WORK",
+  "cones": "SORRY FOR THE MESS",
+  "flashing-notice": "NEW! THIS PAGE IS ALWAYS BEING UPDATED!",
+  "workers": "WEBMASTER AT WORK",
+} -%}
+{%- set icons = {
+  "construction": "\U0001F6A7",
+  "permanent": "\U0001F6A7",
+  "warning-sign": "\u26A0",
+  "cones": "\u25B2",
+  "flashing-notice": "\u2605",
+  "workers": "\U0001F477",
+} -%}
+<div class="banner banner-{{ kind }}" role="note">
+  <span class="banner-icon" aria-hidden="true">{{ icons.get(kind, "\U0001F6A7") }}</span>
+  <span class="banner-text">{{ texts.get(kind, "UNDER CONSTRUCTION") }}</span>
+  <span class="banner-icon banner-icon-right" aria-hidden="true">{{ icons.get(kind, "\U0001F6A7") }}</span>
+</div>
+{%- endif -%}
+{% endmacro %}
+
+{# ---- 2. Visitor counter: counter in OPTIONS["counter"], count is an int ---- #}
+{% macro visitor_counter(style, count) %}
+{%- if style and style != "off" -%}
+{%- set digits = "%06d" | format(count if count and count > 0 else 0) -%}
+<div class="visitor-counter visitor-counter-{{ style }}">
+  <p class="visitor-counter-label">YOU ARE VISITOR NUMBER</p>
+  <p class="visitor-counter-digits" role="img" aria-label="Visitor number {{ digits }}">
+    {%- for d in digits -%}<span class="visitor-digit" aria-hidden="true">{{ d }}</span>{%- endfor -%}
+  </p>
+</div>
+{%- endif -%}
+{% endmacro %}
+
+{# ---- 3. Original CSS-drawn 88x31 badges: keys from OPTIONS["badges"] ---- #}
+{% set BADGE_TEXT = {
+  "built-with-kiro": ["BUILT WITH", "KIRO"],
+  "best-viewed-800x600": ["BEST VIEWED AT", "800x600"],
+  "made-for-the-www": ["MADE FOR THE", "WORLD WIDE WEB"],
+  "best-viewed-in-a-web-browser": ["BEST VIEWED IN", "A WEB BROWSER"],
+  "ai-ready": ["AI", "READY"],
+  "y2k-compliant": ["Y2K", "COMPLIANT"],
+  "optimized-for-56k": ["OPTIMIZED", "FOR 56K"],
+  "valid-html-4": ["VALID", "HTML 4.0"],
+  "permanently-under-construction": ["PERMANENTLY", "UNDER CONSTRUCTION"],
+  "artificially-intelligent": ["ARTIFICIALLY INTELLIGENT", "AESTHETICALLY NOT"],
+} %}
+{% macro badges(keys) %}
+{%- if keys -%}
+<ul class="badge-row">
+  {%- for key in keys %}
+  {%- set lines = BADGE_TEXT.get(key) %}
+  {%- if lines %}
+  <li><span class="badge badge-{{ key }}" role="img" aria-label="Badge: {{ lines[0] | lower }} {{ lines[1] | lower }}"><span class="badge-top" aria-hidden="true">{{ lines[0] }}</span><span class="badge-bottom" aria-hidden="true">{{ lines[1] }}</span></span></li>
+  {%- endif %}
+  {%- endfor %}
+</ul>
+{%- endif -%}
+{% endmacro %}
+
+{# ---- 4. Dividers: divider in OPTIONS["divider"] ---- #}
+{% macro divider(kind) %}
+{%- if kind and kind != "none" -%}
+<div class="divider divider-{{ kind }}" role="separator" aria-hidden="true"></div>
+{%- endif -%}
+{% endmacro %}
+
+{# ---- 5. Marquee: CSS animation, never <marquee>. Text is autoescaped. ---- #}
+{% macro marquee(text) %}
+{%- if text -%}
+<div class="marquee" role="marquee" aria-label="{{ text }}">
+  <span class="marquee-text" aria-hidden="true">{{ text }}</span>
+</div>
+{%- endif -%}
+{% endmacro %}
+
+{# ---- 7. Webring panel: ring is None or a dict with count and previous/next/random URLs ---- #}
+{% macro webring_panel(ring) %}
+{%- if ring -%}
+<nav class="webring-panel" aria-label="Webring">
+  <p class="webring-heading"><span class="webring-glyph" aria-hidden="true">&#x1F310;&#x26D3;</span> Cyberstead Webring</p>
+  <p class="webring-links">
+    <a href="{{ ring.previous_url }}">&laquo; Previous</a> |
+    <a href="{{ ring.random_url }}">Random</a> |
+    <a href="{{ ring.next_url }}">Next &raquo;</a>
+  </p>
+  <p class="webring-count">{{ ring.count }} Homesteads in this ring</p>
+</nav>
+{%- endif -%}
+{% endmacro %}
+
+
+{# ---- 8. Guestbook: entries is None (off) or a list of GuestbookEntry, newest first.
+        Messages and usernames are plain text and autoescaped. ---- #}
+{% macro guestbook(entries, site, can_sign, is_owner, current_user_id, error, max_length, login_url, segment) %}
+{%- if entries is not none -%}
+<section class="guestbook" id="guestbook" aria-label="Guestbook">
+  <h2 class="guestbook-heading">&#x270D; Sign My Guestbook! &#x270D;</h2>
+  {%- if can_sign %}
+  <form class="guestbook-form" method="post" action="{{ url_for('websites.sign_guestbook', neighbourhood=segment, site_number=site.site_number) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {%- if error %}<p class="guestbook-error" role="alert">Please write a message of 1 to {{ max_length }} characters.</p>{% endif %}
+    <label for="guestbook-message">Your message:</label>
+    <textarea id="guestbook-message" name="message" rows="3" maxlength="{{ max_length }}" required></textarea>
+    <button type="submit" class="guestbook-button">Sign Guestbook</button>
+  </form>
+  {%- else %}
+  <p class="guestbook-login"><a href="{{ login_url }}">Log in</a> to sign this guestbook.</p>
+  {%- endif %}
+  {%- if entries %}
+  <ol class="guestbook-entries">
+    {%- for entry in entries %}
+    <li class="guestbook-entry">
+      <p class="guestbook-meta"><strong>{{ entry.author.username }}</strong> wrote on {{ entry.created_at.strftime("%d %B %Y") }}:</p>
+      <p class="guestbook-message">{{ entry.message }}</p>
+      {%- if is_owner or entry.author_id == current_user_id %}
+      <form class="guestbook-delete" method="post" action="{{ url_for('websites.delete_guestbook_entry', neighbourhood=segment, site_number=site.site_number, entry_id=entry.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="guestbook-button">Delete</button>
+      </form>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ol>
+  {%- else %}
+  <p class="guestbook-empty">No entries yet. Be the first to sign!</p>
+  {%- endif %}
+</section>
+{%- endif -%}
+{% endmacro %}
+
+{# ---- 6. Animated decorations: keys from OPTIONS["decorations"] ---- #}
+{% macro decorations(keys) %}
+{%- for key in keys or [] %}
+<span class="decoration decoration-{{ key }}" aria-hidden="true"></span>
+{%- endfor %}
+{% endmacro %}

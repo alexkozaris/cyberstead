@@ -1,0 +1,13 @@
+# Application
+Flask>=3.1,<4
+Flask-SQLAlchemy>=3.1,<4
+Flask-Login>=0.6.3,<0.7
+Flask-WTF>=1.2,<2
+markdown>=3.7,<4
+nh3>=0.2.20
+boto3>=1.35
+python-dotenv>=1.0,<2
+
+# Development and testing
+pytest>=8
+hypothesis>=6.100

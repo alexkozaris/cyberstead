@@ -1,0 +1,74 @@
+{% extends "portal/base.html" %}
+{% block title %}My Neighbours - Cyberstead{% endblock %}
+
+{% macro site_link(site) -%}
+  {%- if site.is_published and site.published_title is not none -%}
+    <a href="{{ url_for('websites.view', neighbourhood=site.category or 'ObscurityDept', site_number=site.site_number) }}">{{ site.published_title or 'Untitled Homestead' }}</a>
+  {%- else -%}
+    {{ site.published_title or site.title or 'Untitled Homestead' }} <span class="small">(not published)</span>
+  {%- endif %} <span class="small count">#{{ site.site_number }}</span>
+{%- endmacro %}
+
+{% macro action_form(endpoint, friendship, label) -%}
+  <form class="inline-form" method="post" action="{{ url_for(endpoint, friendship_id=friendship.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="bevel-button">{{ label }}</button>
+  </form>
+{%- endmacro %}
+
+{% block content %}
+<section class="panel">
+  <h1 class="panel-title">My Neighbours</h1>
+  <p>Neighbours are Homesteads you have connected with. Connected Neighbours form a Webring.
+  {% if not website.is_published %}
+  <strong>Publish your Homestead</strong> before sending requests.
+  <a href="{{ url_for('editor.edit') }}">Go to the editor</a>.
+  {% endif %}</p>
+</section>
+
+<section class="panel" id="incoming">
+  <h2 class="panel-title">Requests Waiting for You ({{ incoming|length }})</h2>
+  {% if incoming %}
+  <ul class="plain">
+    {% for f in incoming %}
+    <li>{{ site_link(f.requester) }} wants to be your Neighbour.
+      {{ action_form('connections.accept', f, 'Accept') }}
+      {{ action_form('connections.decline', f, 'Decline') }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No requests right now.</p>
+  {% endif %}
+</section>
+
+<section class="panel" id="outgoing">
+  <h2 class="panel-title">Requests You Sent ({{ outgoing|length }})</h2>
+  {% if outgoing %}
+  <ul class="plain">
+    {% for f in outgoing %}
+    <li>Waiting for {{ site_link(f.addressee) }}.
+      {{ action_form('connections.cancel', f, 'Cancel Request') }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>You have no pending requests.</p>
+  {% endif %}
+</section>
+
+<section class="panel" id="neighbours">
+  <h2 class="panel-title">Your Neighbours ({{ neighbours|length }})</h2>
+  {% if neighbours %}
+  <ul class="plain">
+    {% for f, other in neighbours %}
+    <li>{{ site_link(other) }}
+      {{ action_form('connections.remove', f, 'Remove Neighbour') }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No Neighbours yet. Visit a Homestead and ask to be Neighbours!</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,4 +1,1000 @@
 {
   "pbtResults": {},
-  "executionHistory": {}
+  "executionHistory": {
+    "1.1 Create `requirements.txt` (Flask, Flask-SQLAlchemy, Flask-Login, Flask-WTF, markdown, nh3, boto3, pytest, python-dotenv, hypothesis*), `.env.example`, update `.gitignore` (`.env`, `instance/`, `*.db`, `.venv`), and `README.md` with the setup workflow": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062176
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186067739
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186132353
+      }
+    ],
+    "1.2 Implement `config.py`, `app/extensions.py`, the `create_app` factory with SQLite foreign-key pragma, error handlers and `run.py` bound to 127.0.0.1": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062245
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186068404
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186132611
+      }
+    ],
+    "1.3 Create the \"The Webmaster\" custom agent in `.kiro/agents/` (check the schema supported by the installed Kiro version)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062279
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186136215
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186204628
+      }
+    ],
+    "1.4 Add pytest `conftest.py` with an isolated database fixture, test client and `StubBedrock`": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062312
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186136296
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186205413
+      }
+    ],
+    "2.1 Implement `User`, `Website`, `Friendship` (with canonical `low_id/high_id`, CHECK and UNIQUE constraints) and `Activity` in `models.py`, using UTC timestamps": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062346
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186136705
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186206519
+      }
+    ],
+    "2.2 Create `app/neighbourhoods.py` as the single source for the nine Neighbourhoods (key, sample tags, tagline) from `.kiro/steering/neighbourhoods.md`": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062377
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186137427
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186207202
+      }
+    ],
+    "2.3 Add site-number generation (random 1000-9999, collision retry, exhaustion error)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062401
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186211060
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186300363
+      }
+    ],
+    "2.4 Tests: constraint enforcement (duplicate, reverse duplicate, self-friendship, one Homestead per user, unique site number)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062427
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186211101
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186300412
+      }
+    ],
+    "3.1 Registration, login and logout routes with Flask-Login, Flask-WTF forms and CSRF, Werkzeug hashing, generic login error, `next` redirect that rejects external URLs": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062454
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186211952
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186301430
+      }
+    ],
+    "3.2 Tests: register, duplicate username, bad password, login and logout, protected redirect, CSRF rejection": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062479
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186305199
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186394187
+      }
+    ],
+    "4.1 Create `portal/base.html` (directory-style nav, branding, footer), `portal.css`, original Cyberstead logo (CSS or SVG), and the landing page with placeholder sections": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062504
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186306089
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186391621
+      }
+    ],
+    "4.2 Auth page templates and error pages in the portal style": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062529
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186397280
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186503998
+      }
+    ],
+    "5.1 Implement `services/content.py` (Markdown, image-to-link conversion, nh3 allowlist, scheme filtering, rel attributes)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062553
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186212717
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186302238
+      }
+    ],
+    "5.2 Implement `services/customisation.py` (option catalogue, defaults, `validate`)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062576
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186213393
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186302924
+      }
+    ],
+    "5.3 Tests: XSS payloads (script, `onerror`, `javascript:`, `data:`, iframe, style), allowed formatting preserved, customisation accept and reject cases, marquee escaping": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062601
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186307068
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186393632
+      }
+    ],
+    "6.1 Create `homestead/base_homestead.html`, `page.html`, `homestead.css` with theme CSS variables and background patterns (CSS-generated or tiny local tiles), and the font stack mapping": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062626
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186307756
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186392706
+      }
+    ],
+    "6.2 Create components as macros, in the steering priority order: under-construction banner, visitor counter, badges (original 88x31), dividers, marquee, animated decorations. Include `prefers-reduced-motion` handling and alt text": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062652
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186397623
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186504994
+      }
+    ],
+    "6.3 Create the `websites` blueprint: `/<Neighbourhood>/<site_number>/` (custom converter limited to the nine keys, redirect to canonical Neighbourhood segment, 404 rules for non-published Homesteads, owner-view exception, atomic visitor counter increment)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062676
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186398586
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186505861
+      }
+    ],
+    "6.4 Tests: published page renders sanitised published content; wrong Neighbourhood segment redirects to canonical URL; draft and unpublished return 404 for others; counter increments for visitors and not for the owner": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062701
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186510778
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186556817
+      }
+    ],
+    "7.1 Claim flow and editor page (title, Markdown, customisation controls, save, publish, unpublish), with ownership checks on every route": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062727
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186563265
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186721015
+      }
+    ],
+    "7.2 Implement `services/publishing.py` (substantive-change detection, draft to published copy, single transaction, Activity with generic summary, customisation-only path)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062761
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186510828
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186557681
+      }
+    ],
+    "7.3 Server-side preview route rendering the draft through the public template, plus `editor-preview.js` for live theme updates and the editor stylesheet (readable under any theme)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062785
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186725215
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186831529
+      }
+    ],
+    "7.4 Tests: claim, save without publishing, publish, cross-user edit forbidden, unpublish hides the page, customisation-only publish creates no Activity": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062810
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186725360
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186831898
+      }
+    ],
+    "8.1 Expose the option catalogue to the editor as JSON, and implement `make-it-worse.js` to randomise visual settings only, update controls and preview, and leave content untouched. Add a revert-to-saved control": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062835
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186841564
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186912355
+      }
+    ],
+    "9.1 Implement `services/classification.py`: prompt construction with untrusted-content framing and truncation, Converse call with bounded timeouts, JSON extraction, `validate_response`, and non-raising result object": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062860
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186726432
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186833095
+      }
+    ],
+    "9.2 Integrate into `publishing.py` (classify before the write transaction, success and failure paths, `classification_pending`, generic Activity) and add the `reclassify` route that updates metadata and the generic summary": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062885
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186918106
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187013354
+      }
+    ],
+    "9.3 Tests with mocked Bedrock: valid response, out-of-list category, malformed JSON, code-fenced JSON, tag normalisation and caps, summary truncation, timeout and client error leave publish successful and keep old metadata, retry success, no Bedrock call on view, feed and webring navigation": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062909
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187242773
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187367335
+      }
+    ],
+    "10.1 Implement friendship service and `connections` routes: request, accept, decline, cancel, remove, with ownership rules and the connections page": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062935
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186727281
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186834097
+      }
+    ],
+    "10.2 Implement `services/webrings.py` (graph, BFS component, deterministic ring, prev/next/random)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062960
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186728079
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186834757
+      }
+    ],
+    "10.3 Add webring navigation routes and the `webring_panel` component with theme-proof styling": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186062985
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186918154
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187012275
+      }
+    ],
+    "10.4 Tests: request and accept rules, who may accept, duplicates, pending excluded from rings, component membership, wraparound, random never returns current, unpublished members excluded": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063011
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187021786
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187235624
+      }
+    ],
+    "10.5 Hypothesis property tests for ring invariants": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063036
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186918965
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187011242
+      }
+    ],
+    "11.1 Implement `services/recommendations.py` with scoring, exclusions, tie-breaking, explanations and recent-sites fallback": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063060
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186919730
+      },
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187014407
+      }
+    ],
+    "11.2 Tests: shared-tag ranking, neighbourhood bonus, own and unpublished excluded, tie order stable, fallback for no metadata": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063086
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187242815
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187368184
+      }
+    ],
+    "12.1 Landing page data (Neighbourhood directory with counts, What's New, statistics), Neighbourhood and tag pages": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063110
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187243399
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187367149
+      }
+    ],
+    "12.2 What's New feed with pagination and generic-summary handling": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063134
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187368918
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187455102
+      }
+    ],
+    "12.3 Dashboard: Homestead status, pending requests, classification-pending retry, Neighbourhood Watch list": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063160
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187374386
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187455936
+      }
+    ],
+    "12.4 Tests: pages return 200 anonymous and authenticated, feed order and filtering of unpublished sites, dashboard requires login": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063185
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187459735
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187566479
+      }
+    ],
+    "13.1 Write fixture data (about 10 to 12 Homesteads across the steering personas, varied styles and quality, predefined metadata, activity, at least two Webrings, pending requests, overlapping tags)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063210
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187460779
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187567485
+      }
+    ],
+    "13.2 Implement `scripts/seed.py` and `scripts/reset_demo.py` with the demo-database safety check, reusing models and services, and document demo credentials in the README": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063235
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187575494
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187978072
+      }
+    ],
+    "13.3 Test: seeding into a temporary database yields expected counts and rings, and the reset refuses a non-demo path": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063261
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188179600
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188243614
+      }
+    ],
+    "14.1 Create the \"Internet Integrity Check\" hook using the `createHook` tool (command action running pytest on app logic save)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063285
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187461472
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187568294
+      }
+    ],
+    "14.2 Create the \"Reboot the Internet\" manual hook running the reset script": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063311
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187982180
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188173796
+      }
+    ],
+    "14.3 Create the retro-design review hook": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063345
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187575534
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187977031
+      }
+    ],
+    "15.1 Add remaining decorations, badges, backgrounds and portal banners from the steering lists. Review against `retro-design.md` (no modern UI conventions, accessibility, reduced motion)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063370
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187982500
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188174950
+      }
+    ],
+    "16.1 Run the full test suite. Manually walk the demo journey: seed, browse, view a Homestead, hop the Webring, register, claim, edit with Make It Worse, publish with Bedrock stubbed off and then (if credentials are available) on, request friendship, accept, see the Webring and What's New": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063396
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188246545
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188515899
+      }
+    ],
+    "16.2 Confirm `git status` shows no secrets or database files, and the README workflow works from a fresh `uv venv`": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063421
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188516558
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796189315859
+      }
+    ],
+    "17.1 Add `GuestbookEntry`, sign and delete routes, and a guestbook component toggled by customisation": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063445
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187575584
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187977286
+      }
+    ],
+    "17.2 Tests: sign requires login, escaping, owner-only delete": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186063470
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188179858
+      },
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188243690
+      }
+    ],
+    "1. Project foundation": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186205442
+      }
+    ],
+    "2. Data models": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186300437
+      }
+    ],
+    "5. Content and customisation services": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186393670
+      }
+    ],
+    "3. Authentication": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186394222
+      }
+    ],
+    "4. Portal shell and branding (Webmaster agent)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186504039
+      }
+    ],
+    "6. Homestead rendering (Webmaster agent)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186556846
+      }
+    ],
+    "7. Editor and publication (without AI)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186831929
+      }
+    ],
+    "8. Make It Worse (Webmaster agent)": [
+      {
+        "executionId": "f7e6a086-9bbd-4bd8-963b-23391cca664e",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796186912394
+      }
+    ],
+    "10. Neighbours and Webrings": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187235665
+      }
+    ],
+    "9. AI classification": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187367362
+      }
+    ],
+    "11. Recommendations (Neighbourhood Watch)": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187368209
+      }
+    ],
+    "12. Portal features": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796187566517
+      }
+    ],
+    "14. Kiro hooks": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188173839
+      }
+    ],
+    "15. Retro polish pass (Webmaster agent)": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188174982
+      }
+    ],
+    "13. Demonstration data": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188243656
+      }
+    ],
+    "17. Guestbook": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796188243720
+      }
+    ],
+    "16. End-to-end verification": [
+      {
+        "executionId": "444e97d5-6fdf-4160-b6ca-69f047b2f3b0",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796189315903
+      }
+    ],
+    "18.1 Claim form and route: add a required Neighbourhood dropdown built from `NEIGHBOURHOODS` (nine keys, empty placeholder, no default, tagline helper text), validate it server-side, create nothing and show a field error on missing or invalid input, and store the choice as `Website.category`. Make `Website.category` not null in the model and update the seed and test helpers to supply it. Show the Neighbourhood as read-only text in the editor, and make save, publish and unpublish ignore any forged `category` or `neighbourhood` form fields": [
+      {
+        "executionId": "ed0077cf-3dc3-4618-9a5b-39b68ac0e1b7",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796192253853
+      },
+      {
+        "executionId": "ed0077cf-3dc3-4618-9a5b-39b68ac0e1b7",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796192372834
+      }
+    ],
+    "18.2 Classification and publishing: change the Bedrock prompt and response schema to `{tags, summary}` only (no Neighbourhood requested), make `validate_response` ignore any returned category, ensure `_apply_classification` and `reclassify` never write `category`, keep the chosen Neighbourhoods in demo data and the seed script, and update README and UI copy that says AI assigns the Neighbourhood": [
+      {
+        "executionId": "ed0077cf-3dc3-4618-9a5b-39b68ac0e1b7",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796192378640
+      },
+      {
+        "executionId": "ed0077cf-3dc3-4618-9a5b-39b68ac0e1b7",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796192461219
+      }
+    ],
+    "18.3 Tests: update existing tests that claim through the route or assume AI sets the category. Add tests for the dropdown showing nine options with none preselected, missing and invalid Neighbourhoods rejected with nothing created, the chosen value stored, and `category` and the public URL unchanged across save, publish, unpublish, reclassify, forged fields and model responses with any category value. Add tests that the prompt does not ask for a Neighbourhood and that the recommendation same-Neighbourhood bonus uses the chosen category for a requester with no tags. Run the full suite": [
+      {
+        "executionId": "ed0077cf-3dc3-4618-9a5b-39b68ac0e1b7",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796192467547
+      },
+      {
+        "executionId": "ed0077cf-3dc3-4618-9a5b-39b68ac0e1b7",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796192547144
+      }
+    ],
+    "18. Webmaster-chosen Neighbourhood": [
+      {
+        "executionId": "ed0077cf-3dc3-4618-9a5b-39b68ac0e1b7",
+        "chatSessionId": "sess_34e41555-c1ae-477a-bd0e-35aa2233be8f",
+        "timestamp": 1796192547190
+      }
+    ]
+  }
 }

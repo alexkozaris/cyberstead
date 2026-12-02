@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Retro Design Review",
+      "trigger": "PostFileSave",
+      "description": "Read-only review of personal homepage templates and stylesheets against the retro design guidance. Reports findings only.",
+      "matcher": "(^|/)(app/templates/homestead/.*|app/static/css/(homestead|components)\\.css)$",
+      "action": {
+        "type": "agent",
+        "prompt": "RETRO DESIGN REVIEW (read-only). A personal homepage template or stylesheet was just saved. Review app/templates/homestead/** (base_homestead.html, page.html, components/*), app/static/css/homestead.css and app/static/css/components.css against .kiro/steering/retro-design.md. REPORT FINDINGS ONLY: do not edit, create, delete or format any file, do not run fixes, and do not re-trigger yourself. Check: (1) No modern UI conventions on personal homepages: glassmorphism, neumorphism, Material Design, minimalist cards, large rounded containers, pill buttons, excess whitespace, monochromatic design systems, photographic hero sections, infinite scrolling, floating engagement controls, SaaS dashboard or chatbot-style looks. (2) Fonts limited to the allowed list (Comic Sans MS, Times New Roman, Arial, Courier New, Verdana, Impact, Georgia, Trebuchet MS) with system fallbacks; no web fonts. (3) No deprecated <marquee> element (CSS animation only) and no layout <table> elements. (4) No external hosts: no http(s):// URLs, CDNs, remote fonts, images or scripts; assets are local under app/static. (5) Accessibility: semantic HTML, keyboard accessible controls, meaningful alt text on functional images and empty alt on decorative ones, decorative components not required for essential content, webring panel as plain hyperlinks (Previous, Next, Random, member count). (6) Motion: every animation is covered by a prefers-reduced-motion rule and nothing flashes rapidly. (7) Isolation: homestead templates and CSS do not use portal layout, navigation or styles, and portal CSS does not override homepage customisation. (8) No user-supplied raw HTML, CSS or JavaScript rendered unsanitised. Output a short list of findings grouped by check, each with file and line and a one-line explanation, or state that the files comply. Do not suggest replacing intentionally dated visuals with contemporary design."
+      }
+    }
+  ]
+}

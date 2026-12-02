@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ neighbourhood.key }} - Cyberstead{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('portal.index') }}">Home</a> &gt; <a href="{{ url_for('portal.index') }}#neighbourhoods">Explore the Neighbourhood</a> &gt; {{ neighbourhood.key }}</p>
+<section class="panel">
+  <h2 class="panel-title">{{ neighbourhood.key }}</h2>
+  <p><em>{{ neighbourhood.tagline }}</em></p>
+  <p class="small">Typical tags:
+    {% for t in neighbourhood.tags %}<a href="{{ url_for('portal.tag', tag=t) }}">{{ t }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+  </p>
+  <p class="small">{{ sites|length }} Homestead{{ '' if sites|length == 1 else 's' }} in this Neighbourhood.</p>
+  {% include "portal/_homestead_list.html" %}
+</section>
+{% endblock %}

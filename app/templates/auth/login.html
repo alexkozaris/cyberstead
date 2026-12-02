@@ -1,0 +1,18 @@
+{% extends "portal/base.html" %}
+{% block title %}Log In - Cyberstead{% endblock %}
+{% block content %}
+<section class="panel auth-panel">
+  <h1 class="panel-title">Webmaster Log In</h1>
+  <p>Welcome back, Webmaster! Sign in to tend your Homestead.</p>
+  {% if login_error %}<p class="form-error" role="alert">{{ login_error }}</p>{% endif %}
+  <form method="post" class="form-grid" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+    {{ form.hidden_tag() }}
+    {{ form.username.label }} {{ form.username(autocomplete="username", maxlength=32) }}
+    {% for error in form.username.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+    {{ form.password.label }} {{ form.password(autocomplete="current-password") }}
+    {% for error in form.password.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+    <div class="form-actions"><button type="submit">Log In</button></div>
+  </form>
+  <p class="small">New here? <a href="{{ url_for('auth.register') }}">Claim Your Homestead</a></p>
+</section>
+{% endblock %}

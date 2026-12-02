@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Internet Integrity Check",
+      "trigger": "PostFileSave",
+      "description": "Runs the pytest suite once when application logic (app/**/*.py, config.py) is saved. Only reports results; never modifies code or re-invokes the agent.",
+      "matcher": "(^|/)(app/.*\\.py|config\\.py)$",
+      "action": {
+        "type": "command",
+        "command": ".venv/bin/python -m pytest -q -x --no-header -p no:cacheprovider 2>&1 | tail -n 40",
+        "timeout": 120
+      }
+    }
+  ]
+}

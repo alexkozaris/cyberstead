@@ -1,0 +1,33 @@
+{% extends "portal/base.html" %}
+{% block title %}Claim Your Homestead - Cyberstead{% endblock %}
+{% block content %}
+<section class="panel auth-panel">
+  <h1 class="panel-title">Claim Your Homestead</h1>
+  <p>Every Webmaster gets one free Homestead. We will give it a site number
+  that stays with it forever. Choose your Neighbourhood carefully: it is
+  permanent and becomes part of your Homestead's address.</p>
+  <form method="post" action="{{ url_for('editor.claim') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>
+      <label for="neighbourhood">Neighbourhood</label>
+      <select id="neighbourhood" name="neighbourhood" required
+              aria-describedby="neighbourhood-help{% if errors.neighbourhood %} neighbourhood-error{% endif %}"
+              {% if errors.neighbourhood %}aria-invalid="true"{% endif %}>
+        <option value="" {% if not selected %}selected{% endif %}>-- Choose a Neighbourhood --</option>
+        {% for n in neighbourhoods %}
+        <option value="{{ n.key }}" {% if selected == n.key %}selected{% endif %}>{{ n.key }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    {% if errors.neighbourhood %}
+    <p id="neighbourhood-error" class="form-error" role="alert">{{ errors.neighbourhood }}</p>
+    {% endif %}
+    <ul id="neighbourhood-help" class="form-help">
+      {% for n in neighbourhoods %}
+      <li><strong>{{ n.key }}</strong>: {{ n.tagline }}</li>
+      {% endfor %}
+    </ul>
+    <p class="form-actions"><button type="submit">Claim Your Homestead</button></p>
+  </form>
+</section>
+{% endblock %}

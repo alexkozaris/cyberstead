@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+{#-
+  Standalone base for public Homesteads. It does NOT extend any portal template
+  and loads no portal stylesheet, so portal styling cannot leak in.
+
+  Context contract (supplied by the websites route / editor preview):
+    theme       validated customisation dict (services.customisation.validate output)
+    font_css    services.customisation.font_stack(theme.font)
+    page_title  plain text for <title> (autoescaped)
+
+  Only validated values reach the <style> block: colours match ^#[0-9a-f]{6}$,
+  the font stack is looked up from FONT_STACKS, and background is an enumerated
+  class name. No user-provided string is ever emitted as CSS.
+-#}
+{%- set colours = theme.colours -%}
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} - Cyberstead Homestead</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/homestead.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <style>
+    body.homestead-body {
+      --bg: {{ colours.background }};
+      --text: {{ colours.text }};
+      --heading: {{ colours.heading }};
+      --link: {{ colours.link }};
+      --visited: {{ colours.visited }};
+      --font: {{ font_css | safe }};
+    }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="homestead-body bg-{{ theme.background }}">
+  <div class="homestead-page">
+    {% block homestead_body %}{% endblock %}
+  </div>
+  {% block homestead_footer %}{% endblock %}
+</body>
+</html>

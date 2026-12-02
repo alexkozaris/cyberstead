@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ tag }} - Cyberstead{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('portal.index') }}">Home</a> &gt; Tag: {{ tag }}</p>
+<section class="panel">
+  <h2 class="panel-title">Homesteads tagged "{{ tag }}"</h2>
+  <p class="small">{{ sites|length }} Homestead{{ '' if sites|length == 1 else 's' }} found.</p>
+  {% include "portal/_homestead_list.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "portal/base.html" %}
+{% block title %}What's New - Cyberstead{% endblock %}
+{% block content %}
+<section class="panel" id="whats-new">
+  <h2 class="panel-title">What's New</h2>
+  {% if items %}
+  <p class="small">Page {{ page }} of {{ pages }} ({{ total }} updates, newest first. Times are UTC.)</p>
+  <ul class="plain">
+    {% for item in items %}
+    {% set site = item.website %}
+    {% set segment = site.category if site.category in neighbourhood_keys else fallback_neighbourhood %}
+    <li>
+      <span class="small">{{ item.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span><br>
+      <a href="{{ url_for('websites.view', neighbourhood=segment, site_number=site.site_number) }}"><strong>{{ site.published_title or 'Untitled Homestead' }}</strong></a>
+      <span class="small">({{ segment }})</span><br>
+      {{ item.summary }}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="small">
+    {% if page > 1 %}<a href="{{ url_for('portal.whats_new', page=page - 1) }}">&lt;&lt; Previous</a>{% else %}&lt;&lt; Previous{% endif %}
+    |
+    {% if page < pages %}<a href="{{ url_for('portal.whats_new', page=page + 1) }}">Next &gt;&gt;</a>{% else %}Next &gt;&gt;{% endif %}
+  </p>
+  {% else %}
+  <p>Nothing new yet. Be the first Webmaster to publish!</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}
+{% block title %}500 Server Error - Cyberstead{% endblock %}
+{% block content %}
+<section class="panel error-panel">
+  <h1 class="panel-title">Error 500</h1>
+  <p class="error-code">500</p>
+  <div class="construction-strip" aria-hidden="true"></div>
+  <h2>Server Error</h2>
+  <p>Something went wrong. Please try again later.</p>
+  <p><a href="{{ url_for('portal.index') }}">Back to the Cyberstead front page</a></p>
+</section>
+{% endblock %}
