@@ -186,3 +186,229 @@ def test_customisation_only_publish_creates_no_activity(client):
     # A substantive change adds exactly one more.
     client.post("/homestead/publish", data=form(body="Brand new text", font=new_font))
     assert Activity.query.count() == 2
+
+
+# --- BannerSwap editor routes ---------------------------------------------
+
+BANNERSWAP_URL = "/homestead/bannerswap"
+
+
+def bannerswap_form(**extra):
+    """A complete, valid BannerSwap form (participation on)."""
+    from app.services import bannerswap, customisation
+
+    data = {
+        "bannerswap_enabled": "on",
+        "banner_title": "Tony's Turbo Garage",
+        "banner_colour_bg": bannerswap.BANNER_SWATCHES[0],
+        "banner_colour_text": bannerswap.BANNER_SWATCHES[-1],
+        "banner_background": customisation.OPTIONS["background"][0],
+        "banner_font": customisation.OPTIONS["font"][0],
+        "banner_icon": "none",
+        "banner_layout": bannerswap.LAYOUTS[0],
+        "banner_cta": "GO!",
+        "tagline": "",
+    }
+    data.update(extra)
+    return data
+
+
+def test_bannerswap_opt_in_saves_settings(client):
+    site = claimed(client, "alice")
+    assert site.bannerswap_enabled is False
+    resp = client.post(
+        BANNERSWAP_URL,
+        data=bannerswap_form(bannerswap_auto_tagline="on", tagline="Turbo talk!"),
+    )
+    assert resp.status_code == 302
+    assert site.bannerswap_enabled is True
+    assert site.bannerswap_auto_tagline is True
+    assert site.banner_config["title"] == "Tony's Turbo Garage"
+    assert site.banner_config["cta"] == "GO!"
+    assert site.stored_tagline == "Turbo talk!"
+    assert site.tagline_source == "custom"
+
+
+def test_bannerswap_opt_out_clears_participation(client):
+    site = claimed(client, "alice")
+    client.post(BANNERSWAP_URL, data=bannerswap_form())
+    assert site.bannerswap_enabled is True
+
+    data = bannerswap_form()
+    del data["bannerswap_enabled"]
+    assert client.post(BANNERSWAP_URL, data=data).status_code == 302
+    assert site.bannerswap_enabled is False
+
+
+def test_bannerswap_requires_csrf_token(tmp_path):
+    import re
+
+    from flask import g
+
+    from app import create_app
+    from app.routes.editor import _claim_website
+    from config import TestConfig
+
+    class _Csrf(TestConfig):
+        SQLALCHEMY_DATABASE_URI = f"sqlite:///{tmp_path / 'csrf.db'}"
+        WTF_CSRF_ENABLED = True
+
+    flask_app = create_app(_Csrf)
+    with flask_app.app_context():
+        db.create_all()
+        user = make_user("alice")
+        site = _claim_website(user, "ObscurityDept")
+        c = flask_app.test_client()
+        page = c.get("/login").get_data(as_text=True)
+        token = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', page).group(1)
+        resp = c.post("/login", data={"username": "alice", "password": PASSWORD,
+                                      "csrf_token": token})
+        assert resp.status_code == 302
+        g.pop("_login_user", None)
+
+        resp = c.post(BANNERSWAP_URL, data=bannerswap_form())
+        assert resp.status_code in (400, 403)
+        assert site.bannerswap_enabled is False
+        assert site.banner_config is None
+        db.session.remove()
+        db.drop_all()
+        db.engine.dispose()
+
+
+def test_bannerswap_anonymous_is_redirected_and_changes_nothing(client):
+    site = claimed(client, "alice")
+    visitor = as_visitor(client.application.test_client())
+    resp = visitor.post(BANNERSWAP_URL, data=bannerswap_form())
+    assert resp.status_code == 302
+    assert "login" in resp.headers["Location"]
+    assert site.bannerswap_enabled is False
+
+
+def test_bannerswap_rejects_colour_outside_swatches(client):
+    site = claimed(client, "alice")
+    resp = client.post(BANNERSWAP_URL, data=bannerswap_form(banner_colour_bg="#123456"))
+    assert resp.status_code == 400
+    assert site.bannerswap_enabled is False
+    assert site.banner_config is None
+
+
+def test_bannerswap_rejects_unsupported_cta(client):
+    site = claimed(client, "alice")
+    resp = client.post(
+        BANNERSWAP_URL, data=bannerswap_form(banner_cta="BUY NOW!", tagline="Nope"),
+    )
+    assert resp.status_code == 400
+    # Nothing is persisted on rejection, including participation and tagline.
+    assert site.bannerswap_enabled is False
+    assert site.banner_config is None
+    assert site.stored_tagline == ""
+    assert site.tagline_source == "default"
+
+
+def test_bannerswap_rejection_keeps_existing_settings(client):
+    site = claimed(client, "alice")
+    client.post(BANNERSWAP_URL, data=bannerswap_form())
+    before = dict(site.banner_config)
+    resp = client.post(BANNERSWAP_URL, data=bannerswap_form(banner_cta="bogus"))
+    assert resp.status_code == 400
+    assert site.banner_config == before
+    assert site.bannerswap_enabled is True
+
+
+def test_bannerswap_reset_tagline(client):
+    site = claimed(client, "alice")
+    client.post(BANNERSWAP_URL, data=bannerswap_form(tagline="Vroom vroom"))
+    assert site.tagline_source == "custom"
+    assert site.stored_tagline == "Vroom vroom"
+
+    resp = client.post(
+        BANNERSWAP_URL, data=bannerswap_form(tagline="Vroom vroom", reset_tagline="1"),
+    )
+    assert resp.status_code == 302
+    assert site.tagline_source == "default"
+    assert site.stored_tagline == ""
+
+
+def test_bannerswap_empty_tagline_is_valid(client):
+    site = claimed(client, "alice")
+    # From a fresh site the empty tagline equals the stored one: no change.
+    assert client.post(BANNERSWAP_URL, data=bannerswap_form(tagline="")).status_code == 302
+    assert site.stored_tagline == ""
+    assert site.tagline_source == "default"
+
+    # Over an existing custom tagline it stores an empty custom tagline.
+    client.post(BANNERSWAP_URL, data=bannerswap_form(tagline="Something"))
+    assert client.post(BANNERSWAP_URL, data=bannerswap_form(tagline="")).status_code == 302
+    assert site.stored_tagline == ""
+    assert site.tagline_source == "custom"
+
+
+# --- BannerSwap settings page ---------------------------------------------
+
+def test_bannerswap_page_requires_login(client):
+    claimed(client, "alice")
+    resp = as_visitor(client.application.test_client()).get(BANNERSWAP_URL)
+    assert resp.status_code == 302
+    assert "login" in resp.headers["Location"]
+
+
+def test_bannerswap_page_without_website_redirects_to_claim(client):
+    make_user("alice")
+    login_as(client, "alice")
+    resp = client.get(BANNERSWAP_URL)
+    assert resp.status_code == 302
+    assert "/homestead/claim" in resp.headers["Location"]
+
+
+def test_bannerswap_page_shows_form_and_preview_on_load(client):
+    claimed(client, "alice")
+    body = client.get(BANNERSWAP_URL).get_data(as_text=True)
+    assert 'id="bannerswap-form"' in body
+    assert "banner-make-it-worse" in body
+    assert "No advertisers. Just neighbours." in body
+    assert 'name="reset_tagline"' in body
+    assert "/homestead/edit" in body
+    # The preview iframe points at the preview route, so it renders on load.
+    assert 'src="/homestead/bannerswap/preview"' in body
+
+
+def test_bannerswap_preview_get_renders_saved_banner(client):
+    claimed(client, "alice")
+    client.post(BANNERSWAP_URL, data=bannerswap_form(tagline="Turbo talk!"))
+    resp = client.get("/homestead/bannerswap/preview")
+    assert resp.status_code == 200
+    body = resp.get_data(as_text=True)
+    assert "bannerswap-banner" in body
+    assert "Turbo talk!" in body
+    assert "Tony&#39;s Turbo Garage" in body or "Tony's Turbo Garage" in body
+
+
+def test_bannerswap_preview_get_requires_login(client):
+    resp = as_visitor(client.application.test_client()).get("/homestead/bannerswap/preview")
+    assert resp.status_code == 302
+
+
+def test_edit_page_links_to_bannerswap_but_has_no_form(client):
+    claimed(client, "alice")
+    body = client.get("/homestead/edit").get_data(as_text=True)
+    assert "BannerSwap settings" in body
+    assert 'href="/homestead/bannerswap"' in body
+    assert 'id="bannerswap-form"' not in body
+    assert "banner-make-it-worse" not in body
+
+
+def test_bannerswap_success_redirects_to_settings_page(client):
+    claimed(client, "alice")
+    resp = client.post(BANNERSWAP_URL, data=bannerswap_form())
+    assert resp.status_code == 302
+    assert resp.headers["Location"].endswith(BANNERSWAP_URL)
+
+
+def test_bannerswap_validation_failure_rerenders_settings_page(client):
+    claimed(client, "alice")
+    resp = client.post(BANNERSWAP_URL, data=bannerswap_form(banner_cta="bogus"))
+    assert resp.status_code == 400
+    body = resp.get_data(as_text=True)
+    assert 'id="bannerswap-form"' in body
+    assert 'id="editor-form"' not in body
+    assert 'role="alert"' in body

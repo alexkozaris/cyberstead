@@ -6,7 +6,7 @@ from werkzeug.routing import BaseConverter
 from ..extensions import db
 from ..models import GUESTBOOK_MESSAGE_MAX, GuestbookEntry, Website
 from ..neighbourhoods import FALLBACK, NEIGHBOURHOOD_KEYS
-from ..services import content, customisation, friendships, webrings
+from ..services import bannerswap, content, customisation, friendships, webrings
 
 bp = Blueprint("websites", __name__)
 
@@ -30,6 +30,42 @@ def canonical_segment(site):
 
 def _is_owner(site):
     return current_user.is_authenticated and current_user.id == site.owner_id
+
+
+def _select_banner(site):
+    """Banner dict for a published Participant's page, else None.
+
+    Read-only: no counters, no Activity, no Bedrock.
+    """
+    if not (site.is_published and site.bannerswap_enabled):
+        return None
+    candidates = Website.query.filter(
+        Website.is_published.is_(True),
+        Website.bannerswap_enabled.is_(True),
+        Website.id != site.id,
+    ).all()
+    viewer_site = current_user.website if current_user.is_authenticated else None
+    _, _, neighbours = friendships.connections_for(site)
+    selection = bannerswap.select_banner(
+        site, candidates,
+        viewer_site=viewer_site,
+        neighbour_ids={other.id for _, other in neighbours},
+    )
+    if selection.kind == bannerswap.HOUSE:
+        return {"kind": bannerswap.HOUSE, "house": True}
+    picked = selection.website
+    config, tagline = bannerswap.effective_config(picked)
+    segment = canonical_segment(picked)
+    return {
+        "kind": bannerswap.PARTICIPANT,
+        "house": False,
+        "config": config,
+        "tagline": tagline,
+        "url": url_for("websites.view", neighbourhood=segment, site_number=picked.site_number),
+        "site_number": picked.site_number,
+        "neighbourhood": segment,
+        "font_css": customisation.font_stack(config["font"]),
+    }
 
 
 @bp.route("/<neighbourhood:neighbourhood>/<int:site_number>/")
@@ -103,8 +139,11 @@ def view(neighbourhood, site_number):
             .all()
         )
 
+    bannerswap_ad = _select_banner(site)
+
     return render_template(
         "homestead/page.html",
+        bannerswap_ad=bannerswap_ad,
         guestbook_entries=guestbook_entries,
         canonical=canonical,
         guestbook_error=request.args.get("gb") == "invalid",

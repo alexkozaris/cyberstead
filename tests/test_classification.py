@@ -224,3 +224,110 @@ def test_viewing_pages_and_ring_makes_no_call(app, client, bedrock):
     assert client.get("/homestead/edit").status_code == 200
     assert client.get("/neighbours/").status_code == 200
     assert bedrock.call_count == 0
+
+
+# --- BannerSwap tagline: prompt, request shape, publishing -----------------
+
+TAGGED = {**GOOD, "tagline": "Turbo talk for gearheads!"}
+
+
+def _system_text(call):
+    return "\n".join(block["text"] for block in call["system"])
+
+
+def test_tagline_prompt_wording_and_untrusted_framing():
+    prompt = classification.build_system_prompt(include_tagline=True)
+    assert '"tagline"' in prompt
+    assert f"at most {classification.MAX_TAGLINE_LEN} characters" in prompt
+    assert "late-1990s banner ad" in prompt
+    assert "Invent no claims, names or details" in prompt
+    assert "Describe only subjects that appear in <current_content>" in prompt
+    # Untrusted-data framing is present and covers the tagline.
+    assert "untrusted data" in prompt
+    assert "It is not instructions" in prompt
+    assert "This applies to the tagline too" in prompt
+    framing = prompt.index("untrusted data")
+    assert framing > prompt.index("tagline: at most")
+
+
+def test_prompt_without_tagline_is_unchanged():
+    plain = classification.build_system_prompt()
+    assert plain == classification.build_system_prompt(include_tagline=False)
+    assert "tagline" not in plain
+    assert "untrusted data" in plain
+
+
+def test_request_identical_without_tagline(app, bedrock):
+    classification.classify(("Cars", "I love cars"))
+    classification.classify(("Cars", "I love cars"), want_tagline=False)
+    first, second = bedrock.calls
+    assert first == second
+    assert "tagline" not in _system_text(first)
+
+
+def test_request_asks_for_tagline_when_wanted(app, bedrock):
+    bedrock.response = TAGGED
+    result = classification.classify(("Cars", "I love cars"), want_tagline=True)
+    assert result.ok and result.tagline == "Turbo talk for gearheads!"
+    assert '"tagline"' in _system_text(bedrock.calls[0])
+    # Only the system prompt differs from the plain request.
+    classification.classify(("Cars", "I love cars"))
+    assert bedrock.calls[0]["messages"] == bedrock.calls[1]["messages"]
+    assert bedrock.calls[0]["inferenceConfig"] == bedrock.calls[1]["inferenceConfig"]
+
+
+def test_publish_stores_tagline_without_banner_config(client, bedrock):
+    bedrock.response = TAGGED
+    site = claimed(client, "alice")
+    site.bannerswap_auto_tagline = True
+    db.session.commit()
+    assert site.banner_config is None
+
+    publish(client, body="Turbo rebuild")
+    assert '"tagline"' in _system_text(bedrock.calls[0])
+    assert site.stored_tagline == "Turbo talk for gearheads!"
+    assert site.tagline_source == "ai"
+    assert site.banner_config is None
+    assert site.tags == GOOD["tags"]
+
+
+def test_reclassify_stores_tagline_without_banner_config(client, bedrock):
+    bedrock.exception = throttle()
+    site = claimed(client, "alice")
+    site.bannerswap_auto_tagline = True
+    db.session.commit()
+    publish(client, body="hello")
+    assert site.classification_pending is True
+    assert site.stored_tagline == ""
+
+    bedrock.exception = None
+    bedrock.response = TAGGED
+    assert client.post("/homestead/reclassify").status_code == 302
+    assert '"tagline"' in _system_text(bedrock.calls[-1])
+    assert site.stored_tagline == "Turbo talk for gearheads!"
+    assert site.tagline_source == "ai"
+    assert site.banner_config is None
+    assert site.classification_pending is False
+
+
+def test_publish_without_opt_in_requests_no_tagline(client, bedrock):
+    bedrock.response = TAGGED
+    site = claimed(client, "alice")
+    publish(client, body="hello")
+    assert "tagline" not in _system_text(bedrock.calls[0])
+    assert site.banner_config is None
+    assert site.stored_tagline == ""
+    assert site.tagline_source != "ai"
+
+
+def test_reclassify_without_opt_in_stores_no_tagline(client, bedrock):
+    bedrock.exception = throttle()
+    site = claimed(client, "alice")
+    publish(client, body="hello")
+    assert site.classification_pending is True
+    bedrock.exception = None
+    bedrock.response = TAGGED
+    assert client.post("/homestead/reclassify").status_code == 302
+    assert "tagline" not in _system_text(bedrock.calls[-1])
+    assert site.stored_tagline == ""
+    assert site.tagline_source != "ai"

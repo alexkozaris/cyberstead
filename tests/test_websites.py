@@ -127,3 +127,148 @@ def test_visitor_counter_increments_for_visitors_not_owner(client, app):
     other.get(url(site))
     db.session.expire_all()
     assert db.session.get(Website, site.id).visitor_count == 3
+
+
+# ---------------------------------------------------------------------------
+# BannerSwap on the public page
+# ---------------------------------------------------------------------------
+
+
+def _participant(username, site_number, tags=("classic cars",), category="QuarterMile",
+                 cta=None):
+    from app.services import bannerswap
+
+    site = make_site(username, site_number, category=category)
+    site.bannerswap_enabled = True
+    site.tags = list(tags)
+    if cta is not None:
+        config = bannerswap.derive_defaults(site)
+        config["colour_bg"] = bannerswap.BANNER_SWATCHES[0]
+        config["colour_text"] = bannerswap.BANNER_SWATCHES[-1]
+        config["cta"] = cta
+        clean, errors = bannerswap.validate_config(config)
+        assert not errors
+        site.banner_config = clean
+    db.session.commit()
+    return site
+
+
+@pytest.fixture
+def draw(monkeypatch):
+    """Control the module-level ``random`` that bannerswap.select_banner defaults to."""
+    from app.services import bannerswap
+
+    state = {"value": 0.5, "choices_calls": 0}
+
+    def fake_random():
+        return state["value"]
+
+    def fake_choices(population, weights):
+        state["choices_calls"] += 1
+        return [population[0]]
+
+    monkeypatch.setattr(bannerswap.random, "random", fake_random)
+    monkeypatch.setattr(bannerswap.random, "choices", fake_choices)
+    return state
+
+
+def test_banner_absent_for_non_participant(client, draw):
+    host = make_site("alice", 2001)
+    _participant("bob", 2002)
+    body = client.get(url(host)).get_data(as_text=True)
+    assert "bannerswap" not in body
+
+
+def test_banner_absent_for_unpublished_draft_of_participant(client, draw):
+    host = make_site("alice", 2003, published=False)
+    host.bannerswap_enabled = True
+    host.tags = ["classic cars"]
+    db.session.commit()
+    _participant("bob", 2004)
+    login_as(client, "alice")
+
+    resp = client.get(url(host))
+    assert resp.status_code == 200
+    assert "bannerswap" not in resp.get_data(as_text=True)
+
+
+def test_banner_follows_webring_panel_in_footer(client, draw):
+    from app.services import friendships
+
+    host = _participant("alice", 2005)
+    other = _participant("bob", 2006)
+    friendship = friendships.request_friendship(host, other)
+    friendships.accept(friendship.id, other)
+
+    body = client.get(url(host)).get_data(as_text=True)
+    ring = body.index('class="webring-panel"')
+    banner = body.index('class="bannerswap-wrap"')
+    footer = body.index('class="cyberstead-footer"')
+    assert footer < ring < banner
+
+
+def test_banner_shows_cta_for_advertised_site(client, draw):
+    host = _participant("alice", 2007)
+    _participant("bob", 2008, cta="GO!")
+
+    body = client.get(url(host)).get_data(as_text=True)
+    assert 'class="bannerswap-banner' in body
+    assert "bannerswap-house" not in body
+    assert "bannerswap-cta" in body
+    assert ">GO!<" in body
+    assert "/QuarterMile/2008/" in body
+
+
+def test_banner_omits_cta_when_none(client, draw):
+    host = _participant("alice", 2009)
+    _participant("bob", 2010, cta="none")
+
+    body = client.get(url(host)).get_data(as_text=True)
+    assert 'class="bannerswap-banner' in body
+    assert "bannerswap-house" not in body
+    assert "bannerswap-cta" not in body
+
+
+def test_house_banner_links_to_portal_landing_page(client, draw):
+    host = _participant("alice", 2011)
+    _participant("bob", 2012)
+    draw["value"] = 0.0  # below the 20% threshold
+
+    body = client.get(url(host)).get_data(as_text=True)
+    assert "bannerswap-house" in body
+    assert 'class="bannerswap-banner bannerswap-house" href="/"' in body
+    assert draw["choices_calls"] == 0
+
+
+def test_house_banner_when_no_candidate_scores_above_zero(client, draw):
+    host = _participant("alice", 2013, tags=("classic cars",), category="QuarterMile")
+    # No shared tags and a different Neighbourhood: score is zero.
+    _participant("bob", 2014, tags=("stamp collecting",), category="DustyAttic")
+
+    body = client.get(url(host)).get_data(as_text=True)
+    assert "bannerswap-house" in body
+    assert draw["choices_calls"] == 0
+
+
+def test_house_banner_when_host_has_no_other_participants(client, draw):
+    host = _participant("alice", 2015)
+    body = client.get(url(host)).get_data(as_text=True)
+    assert "bannerswap-house" in body
+
+
+def test_bannerswap_explainer_counts_published_participants(client):
+    for name, number, published, enabled in [
+        ("pa", 3101, True, True),
+        ("pb", 3102, True, True),
+        ("pc", 3103, True, False),
+        ("pd", 3104, False, True),
+    ]:
+        site = make_site(name, number, published=published)
+        site.bannerswap_enabled = enabled
+    db.session.commit()
+    resp = client.get("/bannerswap")
+    assert resp.status_code == 200
+    body = resp.get_data(as_text=True)
+    assert "No advertisers. Just neighbours." in body or "NO ADVERTISERS. JUST NEIGHBOURS." in body
+    assert "Participating Homesteads: <strong>2</strong>" in body
+    assert 'href="/bannerswap"' in body

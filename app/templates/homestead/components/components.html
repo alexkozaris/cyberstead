@@ -145,6 +145,59 @@
 {%- endif -%}
 {% endmacro %}
 
+{# ---- 9. BannerSwap banners (468x60 box, one per Participant page).
+        bannerswap_banner(data): data is
+          {config: {title, colour_bg, colour_text, background, font, icon, layout, cta},
+           tagline, url, site_number, neighbourhood, font_css}
+        where config comes from bannerswap.effective_config (validated or derived
+        from the ADVERTISED site's own customisation, never the Host's) and font_css
+        is customisation.font_stack(config.font). Colours/font/background reach CSS
+        only as inline custom properties on the banner itself, so the Host theme
+        cannot leak in. All text is autoescaped.
+        house_banner(data): fixed Cyberstead banner; data is only a flag. ---- #}
+{% set BANNER_ICONS = {
+  "spinning-globe": "\U0001F310", "spinning-cd": "\U0001F4BF",
+  "animated-envelope": "\u2709", "dancing-baby-robot": "\U0001F916",
+  "fire": "\U0001F525", "flying-saucer": "\U0001F6F8",
+  "rotating-computer": "\U0001F5A5", "sparkling-stars": "\u2728",
+  "animated-arrow": "\u27A1", "spinning-question-mark": "?",
+} %}
+{% macro bannerswap_banner(data) %}
+{%- set c = data.config -%}
+{%- set icon = BANNER_ICONS.get(c.icon) -%}
+{%- set number = "%04d" | format(data.site_number) -%}
+<div class="bannerswap-wrap">
+  <a class="bannerswap-banner bannerswap-layout-{{ c.layout }} bannerswap-bg-{{ c.background }}{% if c.animation in ('blink', 'pulse', 'slide') %} bannerswap-anim-{{ c.animation }}{% endif %}"
+     href="{{ data.url }}"
+     aria-label="{{ c.title }}, Homestead number {{ number }}, in {{ data.neighbourhood }}"
+     style="--bs-bg: {{ c.colour_bg }}; --bs-text: {{ c.colour_text }}; --bs-font: {{ data.font_css }};">
+    {%- if icon %}<span class="bannerswap-icon bannerswap-icon-{{ c.icon }}" aria-hidden="true">{{ icon }}</span>{% endif %}
+    <span class="bannerswap-body">
+      <span class="bannerswap-title">{{ c.title }}</span>
+      <span class="bannerswap-tagline">{{ data.tagline }}</span>
+      <span class="bannerswap-meta">{{ data.neighbourhood }} &middot; Homestead #{{ number }}</span>
+    </span>
+    {%- if c.cta and c.cta != "none" %}<span class="bannerswap-cta" aria-hidden="true">{{ c.cta }}</span>{% endif %}
+  </a>
+  <p class="bannerswap-credit">BannerSwap</p>
+</div>
+{% endmacro %}
+
+{% macro house_banner(data) %}
+<div class="bannerswap-wrap">
+  <a class="bannerswap-banner bannerswap-house" href="{{ url_for('portal.index') }}" aria-label="Cyberstead: no advertisers, just neighbours">
+    <span class="bannerswap-icon" aria-hidden="true">&#x1F310;</span>
+    <span class="bannerswap-body">
+      <span class="bannerswap-title">CYBERSTEAD</span>
+      <span class="bannerswap-tagline">Claim your Homestead on the World Wide Web!</span>
+      <span class="bannerswap-meta">No advertisers. Just neighbours.</span>
+    </span>
+    <span class="bannerswap-cta" aria-hidden="true">CLICK HERE!</span>
+  </a>
+  <p class="bannerswap-credit">BannerSwap</p>
+</div>
+{% endmacro %}
+
 {# ---- 6. Animated decorations: keys from OPTIONS["decorations"] ---- #}
 {% macro decorations(keys) %}
 {%- for key in keys or [] %}

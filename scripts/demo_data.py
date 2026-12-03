@@ -9,6 +9,10 @@ Structure
   oldest to newest; `hours_ago` is relative to seeding time. The newest update
   gives `published_at`; every update becomes a publication activity entry.
   `category`/`tags` are predefined AI metadata, so seeding never calls Bedrock.
+- `bannerswap` (optional per entry): {"enabled", "auto_tagline", "config"
+  (Banner_Config dict or None for derived defaults), "stored_tagline",
+  "tagline_source" ("default"|"ai"|"custom")}. Entries without it do not
+  participate in BannerSwap.
 - ACCEPTED_FRIENDSHIPS / PENDING_REQUESTS: (requester, addressee) usernames.
 """
 
@@ -22,6 +26,22 @@ HOMESTEADS = [
         "category": "QuarterMile",
         "tags": ["classic cars", "turbocharging", "car restoration", "road trips"],
         "visitor_count": 1342,
+        "bannerswap": {
+            "enabled": True,
+            "auto_tagline": False,
+            "config": {
+                "title": "Tony's Turbo Garage",
+                "colour_bg": "#000000",
+                "colour_text": "#ffff00",
+                "background": "flames",
+                "font": "Impact",
+                "icon": "fire",
+                "layout": "classic",
+                "cta": "GO!",
+            },
+            "stored_tagline": "Boost is a lifestyle.",
+            "tagline_source": "custom",
+        },
         "content_md": """# Welcome to Tony's Turbo Garage!!!
 
 Hi, I'm Tony. I have owned the same rusty hatchback since 1991 and I am
@@ -75,6 +95,13 @@ road trip pages through the webring below!
         "category": "ScenicRoute",
         "tags": ["road trips", "travel", "roadside attractions", "national parks", "camping"],
         "visitor_count": 877,
+        "bannerswap": {
+            "enabled": True,
+            "auto_tagline": True,
+            "config": None,
+            "stored_tagline": "Two thousand miles of roadside pie.",
+            "tagline_source": "ai",
+        },
         "content_md": """# Marge's Great American Road Trips
 
 Welcome, fellow travellers. I have driven 41,000 miles in a station wagon
@@ -129,6 +156,13 @@ Want a good recommendation? Ask in my [guestbook](https://example.com/guestbook-
         "category": "ScenicRoute",
         "tags": ["astronomy", "telescopes", "stargazing", "dark sky parks", "road trips"],
         "visitor_count": 604,
+        "bannerswap": {
+            "enabled": True,
+            "auto_tagline": True,
+            "config": None,
+            "stored_tagline": "",
+            "tagline_source": "default",
+        },
         "content_md": """# Sue's Sky Watch
 
 *An amateur astronomy page by an enthusiastic beginner.*
@@ -282,6 +316,22 @@ Contact the curator through the guestbook or [the swap list](https://example.com
         "category": "DustyAttic",
         "tags": ["vintage computers", "arcade", "memorabilia", "pinball", "collectibles"],
         "visitor_count": 731,
+        "bannerswap": {
+            "enabled": True,
+            "auto_tagline": True,
+            "config": {
+                "title": "Dave's Arcade Attic",
+                "colour_bg": "#330066",
+                "colour_text": "#00ffff",
+                "background": "neon-geometry",
+                "font": "Trebuchet MS",
+                "icon": "spinning-cd",
+                "layout": "badge-left",
+                "cta": "NEW!",
+            },
+            "stored_tagline": "Tilt is not a bug.",
+            "tagline_source": "ai",
+        },
         "content_md": """# Dave's Dusty Arcade Attic
 
 Everything in my attic is vintage. None of it is junk. My family disagrees.
@@ -327,6 +377,13 @@ Check out [the token trading post](https://example.com/token-trading) and say he
         "category": "PwnagePlaza",
         "tags": ["retro gaming", "arcade", "rpg", "speedrunning", "game collecting"],
         "visitor_count": 3011,
+        "bannerswap": {
+            "enabled": True,
+            "auto_tagline": False,
+            "config": None,
+            "stored_tagline": "Insert coin to continue.",
+            "tagline_source": "custom",
+        },
         "content_md": """# PIXEL PETE'S RETRO GAMING SHRINE
 
 ## **TOP 5 GAMES OF ALL TIME**
@@ -376,6 +433,13 @@ Up, up, down, down. You know the rest.
         "category": "MoshPit",
         "tags": ["heavy metal", "thrash metal", "concerts", "guitars", "band t-shirts"],
         "visitor_count": 945,
+        "bannerswap": {
+            "enabled": True,
+            "auto_tagline": False,
+            "config": None,
+            "stored_tagline": "Louder than your neighbours.",
+            "tagline_source": "custom",
+        },
         "content_md": """# TERRY'S TEMPLE OF THRASH
 
 ## \\m/ LOUD IS GOOD \\m/

@@ -121,6 +121,15 @@ def whats_new():
     )
 
 
+@bp.route("/bannerswap")
+def bannerswap():
+    """BannerSwap explainer page with the number of participating Homesteads."""
+    participants = Website.query.filter(
+        Website.is_published.is_(True), Website.bannerswap_enabled.is_(True)
+    ).count()
+    return render_template("portal/bannerswap.html", participants=participants)
+
+
 @bp.route("/dashboard")
 @login_required
 def dashboard():

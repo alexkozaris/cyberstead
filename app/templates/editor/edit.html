@@ -18,6 +18,7 @@
     Status: <strong>{% if website.is_published %}PUBLISHED{% else %}NOT PUBLISHED{% endif %}</strong>
     {% if website.is_published %}| <a href="{{ url_for('websites.view', neighbourhood=website.category, site_number=website.site_number) }}">View your public page</a>{% endif %}
   </p>
+  <p class="small"><a href="{{ url_for('editor.bannerswap_settings') }}">BannerSwap settings</a></p>
   {% if errors %}<p class="form-error" role="alert">Please fix the problems marked below. Nothing was saved.</p>{% endif %}
 
   <form method="post" action="{{ url_for('editor.save') }}" id="editor-form" class="editor-form">

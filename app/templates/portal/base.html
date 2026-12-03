@@ -50,6 +50,7 @@
     <li><a href="{{ url_for('portal.index') }}#neighbourhoods">Explore the Neighbourhood</a></li>
     <li><a href="{{ url_for('portal.whats_new') }}">What's New</a></li>
     <li><a href="{{ url_for('portal.index') }}#neighbourhood-watch">Neighbourhood Watch</a></li>
+    <li><a href="{{ url_for('portal.bannerswap') }}">BannerSwap</a></li>
     {% if not current_user.is_authenticated %}
     <li><a href="{{ url_for('auth.register') }}">Claim Your Homestead</a></li>
     {% elif current_user.website %}

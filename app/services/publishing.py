@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 from ..extensions import db
 from ..models import Activity, utcnow
-from . import classification, customisation
+from . import bannerswap, classification, customisation
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +99,16 @@ def _classify_for_publish(website, previous):
     ``ClassificationResult``; never raises.
     """
     return classification.classify(
-        (website.title, website.content_md), previous
+        (website.title, website.content_md),
+        previous,
+        want_tagline=_want_tagline(website),
+    )
+
+
+def _want_tagline(website):
+    """True when the Webmaster opted in and has no custom tagline (Req 4.2, 4.3)."""
+    return bool(
+        website.bannerswap_auto_tagline and website.tagline_source != "custom"
     )
 
 
@@ -114,6 +123,8 @@ def _apply_classification(website, result):
     if result is not None and result.ok:
         website.tags = list(result.tags)
         website.classification_pending = False
+        if _want_tagline(website):
+            bannerswap.apply_tagline(website, result.tagline)
         return result.summary, False
     if result is not None and result.error != classification.ERR_DISABLED:
         website.classification_pending = True
@@ -129,13 +140,17 @@ def reclassify(website):
     if not website.is_published or website.published_content_md is None:
         return False
     result = classification.classify(
-        (website.published_title, website.published_content_md), None
+        (website.published_title, website.published_content_md),
+        None,
+        want_tagline=_want_tagline(website),
     )
     if not result.ok:
         return False
     try:
         website.tags = list(result.tags)
         website.classification_pending = False
+        if _want_tagline(website):
+            bannerswap.apply_tagline(website, result.tagline)
         latest = (
             Activity.query.filter_by(website_id=website.id, is_generic=True)
             .order_by(Activity.created_at.desc(), Activity.id.desc())

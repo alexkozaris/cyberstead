@@ -15,7 +15,7 @@
 -#}
 {% set page_title = title %}
 
-{% from "homestead/components/components.html" import banner, visitor_counter, badges, divider, marquee, decorations, webring_panel, guestbook %}
+{% from "homestead/components/components.html" import banner, visitor_counter, badges, divider, marquee, decorations, webring_panel, guestbook, bannerswap_banner, house_banner %}
 
 {% block homestead_body %}
   <div class="homestead-decorations" aria-hidden="true">{% block decorations %}{{ decorations(theme.decorations) }}{% endblock %}</div>
@@ -45,6 +45,7 @@
 {% block homestead_footer %}
   <footer class="cyberstead-footer">
     {% block webring %}{{ webring_panel(ring) }}{% endblock %}
+    {% block bannerswap %}{% if bannerswap_ad %}{% if bannerswap_ad.kind == "house" %}{{ house_banner(bannerswap_ad) }}{% else %}{{ bannerswap_banner(bannerswap_ad) }}{% endif %}{% endif %}{% endblock %}
     {% if can_request %}
     <form class="neighbour-request" method="post" action="{{ url_for('connections.request_neighbour', site_number=site.site_number) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

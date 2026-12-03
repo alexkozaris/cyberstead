@@ -1,0 +1,13 @@
+{% extends "homestead/base_homestead.html" %}
+{#- BannerSwap preview: renders the submitted banner through the public macros. -#}
+{% set page_title = "BannerSwap preview" %}
+{% from "homestead/components/components.html" import bannerswap_banner %}
+
+{% block homestead_body %}
+  {% if errors %}
+  <ul class="field-errors" role="alert">
+    {% for name, message in errors.items() %}<li>{{ name }}: {{ message }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {{ bannerswap_banner(banner) }}
+{% endblock %}

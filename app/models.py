@@ -79,6 +79,21 @@ class Website(db.Model):
 
     visitor_count = db.Column(db.Integer, nullable=False, default=0, server_default="0")
 
+    # BannerSwap
+    bannerswap_enabled = db.Column(
+        db.Boolean, nullable=False, default=False, server_default="0"
+    )
+    banner_config = db.Column(db.JSON, nullable=True)
+    bannerswap_auto_tagline = db.Column(
+        db.Boolean, nullable=False, default=False, server_default="0"
+    )
+    tagline_source = db.Column(
+        db.String(10), nullable=False, default="default", server_default="default"
+    )
+    stored_tagline = db.Column(
+        db.String(60), nullable=False, default="", server_default=""
+    )
+
     owner = db.relationship("User", back_populates="website")
     activities = db.relationship(
         "Activity", back_populates="website", cascade="all, delete-orphan",

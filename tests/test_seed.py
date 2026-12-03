@@ -13,7 +13,7 @@ from app.models import (
     Website,
 )
 from app.neighbourhoods import NEIGHBOURHOOD_KEYS
-from app.services import webrings
+from app.services import bannerswap, webrings
 from config import INSTANCE_DIR, TestConfig
 from scripts import demo_data, reset_demo
 from scripts.reset_demo import DemoResetRefused, check_safe, is_demo_database, reset
@@ -156,6 +156,124 @@ def test_reset_works_on_demo_marked_database(tmp_path):
             assert User.query.count() == len(demo_data.HOMESTEADS)
         # Resetting again is repeatable.
         assert reset(flask_app)["users"] == len(demo_data.HOMESTEADS)
+    finally:
+        with flask_app.app_context():
+            db.session.remove()
+            db.engine.dispose()
+
+
+# --------------------------------------------------------------- BannerSwap seed data
+
+
+class _NeverHouseRandom:
+    """Random_Source that never draws the House_Banner and picks the first choice."""
+
+    def random(self):
+        return 0.99
+
+    def choices(self, population, weights):
+        return [population[0]]
+
+
+def _participants():
+    return Website.query.filter_by(bannerswap_enabled=True, is_published=True).all()
+
+
+def test_seed_has_participants_and_non_participants(seeded):
+    app, _ = seeded
+    with app.app_context():
+        participants = _participants()
+        assert participants
+        assert Website.query.filter_by(bannerswap_enabled=False).count() > 0
+        assert len({s.category for s in participants}) >= 2
+
+
+def test_seed_participants_include_customised_and_derived_banners(seeded):
+    app, _ = seeded
+    with app.app_context():
+        participants = _participants()
+        assert any(s.banner_config is not None for s in participants)
+        derived = [s for s in participants if s.banner_config is None]
+        assert derived
+        for site in derived:
+            assert bannerswap.effective_config(site)[0] == bannerswap.derive_defaults(site)
+
+
+def test_seeded_banner_data_passes_validation(seeded):
+    app, _ = seeded
+    with app.app_context():
+        for site in Website.query.all():
+            if site.banner_config is not None:
+                clean, errors = bannerswap.validate_config(site.banner_config)
+                assert not errors
+                assert clean == site.banner_config
+            text, error = bannerswap.validate_tagline(site.stored_tagline)
+            assert error is None
+            assert text == site.stored_tagline
+            assert site.tagline_source in (
+                bannerswap.TAGLINE_SOURCE_DEFAULT,
+                bannerswap.TAGLINE_SOURCE_AI,
+                bannerswap.TAGLINE_SOURCE_CUSTOM,
+            )
+
+
+def test_seed_has_host_with_cross_neighbourhood_shared_tag_candidate(seeded):
+    app, _ = seeded
+    with app.app_context():
+        participants = _participants()
+        pairs = [
+            (host, other)
+            for host in participants
+            for other in participants
+            if host.id != other.id
+            and host.category != other.category
+            and set(host.tags) & set(other.tags)
+        ]
+        assert pairs
+        host, _other = pairs[0]
+        selection = bannerswap.select_banner(host, participants, _NeverHouseRandom())
+        assert selection.kind == bannerswap.PARTICIPANT
+        assert selection.website.id != host.id
+
+
+def test_seed_makes_no_bedrock_call(app):
+    calls = []
+
+    def factory():
+        calls.append(1)
+        raise AssertionError("Bedrock must not be called while seeding")
+
+    app.config["BEDROCK_CLIENT_FACTORY"] = factory
+    seed(app)
+    assert calls == []
+
+
+def test_reseed_is_repeatable_for_bannerswap_data(tmp_path):
+    flask_app = _app_for(f"sqlite:///{tmp_path / 'cyberstead-demo.db'}", DEMO_MODE=True)
+    flask_app.config["BEDROCK_CLIENT_FACTORY"] = _forbid_bedrock
+
+    def snapshot():
+        with flask_app.app_context():
+            return sorted(
+                (
+                    s.owner.username,
+                    s.bannerswap_enabled,
+                    s.bannerswap_auto_tagline,
+                    s.banner_config,
+                    s.stored_tagline,
+                    s.tagline_source,
+                )
+                for s in Website.query.all()
+            )
+
+    try:
+        with flask_app.app_context():
+            db.create_all()
+        first = reset(flask_app)
+        before = snapshot()
+        second = reset(flask_app)
+        assert first == second
+        assert snapshot() == before
     finally:
         with flask_app.app_context():
             db.session.remove()

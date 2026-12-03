@@ -1,0 +1,92 @@
+{% extends "portal/base.html" %}
+{% block title %}BannerSwap Settings - Cyberstead{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/editor.css') }}">{% endblock %}
+{% macro field_error(name) %}{% if errors.get(name) %}<p class="field-error" role="alert">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro select(name, label, choices, current) %}
+<label for="{{ name }}">{{ label }}</label>
+<select id="{{ name }}" name="{{ name }}">
+  {% for c in choices %}<option value="{{ c }}"{% if c == current %} selected{% endif %}>{{ c }}</option>{% endfor %}
+</select>
+{{ field_error(name) }}
+{% endmacro %}
+{% block content %}
+{% macro swatches(name, label, current) %}
+<fieldset class="swatch-group">
+  <legend>{{ label }}</legend>
+  {% for s in bannerswap.swatches %}
+  <label class="swatch" title="{{ s }}">
+    <input type="radio" name="{{ name }}" value="{{ s }}"{% if s|lower == (current or '')|lower %} checked{% endif %}>
+    <span class="swatch-chip" style="background-color: {{ s }};"></span>
+    <span class="swatch-name">{{ s }}</span>
+  </label>
+  {% endfor %}
+  {{ field_error(name) }}
+</fieldset>
+{% endmacro %}
+<section class="panel editor-panel" id="bannerswap-panel">
+  <p class="small"><a href="{{ url_for('editor.edit') }}">&laquo; Back to the Webmaster Control Panel</a></p>
+  <h2 class="panel-title">BannerSwap</h2>
+  <p class="small">Swap a 468x60 banner with your neighbours. No advertisers. Just neighbours.</p>
+  <p class="small">BannerSwap settings are saved straight away. They do not need Publish.</p>
+  {% if errors %}<p class="form-error" role="alert">Please fix the problems marked below. Nothing was saved.</p>{% endif %}
+  <form method="post" action="{{ url_for('editor.save_bannerswap') }}" id="bannerswap-form" class="editor-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <fieldset>
+      <legend>Take Part</legend>
+      <label class="check"><input type="checkbox" name="bannerswap_enabled"{% if bannerswap.enabled %} checked{% endif %}> Show a BannerSwap banner on my page, and show my banner on other Homesteads</label>
+      <label class="check"><input type="checkbox" name="bannerswap_auto_tagline"{% if bannerswap.auto_tagline %} checked{% endif %}> Suggest a tagline for me when I publish</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your Banner</legend>
+      <label for="banner_title">Banner title (max {{ bannerswap.title_max }} characters)</label>
+      <input type="text" id="banner_title" name="banner_title" maxlength="{{ bannerswap.title_max }}" value="{{ bannerswap.config.title }}">
+      {{ field_error('banner_title') }}
+      {{ swatches('banner_colour_bg', 'Banner background colour', bannerswap.config.colour_bg) }}
+      {{ swatches('banner_colour_text', 'Banner text colour', bannerswap.config.colour_text) }}
+      <div class="control-grid">
+        {{ select('banner_background', 'Banner background', bannerswap.backgrounds, bannerswap.config.background) }}
+        {{ select('banner_font', 'Banner font', bannerswap.fonts, bannerswap.config.font) }}
+        {{ select('banner_icon', 'Banner icon', bannerswap.icons, bannerswap.config.icon) }}
+        {{ select('banner_layout', 'Banner layout', bannerswap.layouts, bannerswap.config.layout) }}
+        {{ select('banner_cta', 'Call to action', bannerswap.ctas, bannerswap.config.cta) }}
+        {{ select('banner_animation', 'Banner animation', bannerswap.animations, bannerswap.config.animation or 'none') }}
+      </div>
+    </fieldset>
+
+    <fieldset class="worse-box">
+      <legend>Feeling Brave? (banner only)</legend>
+      <button type="button" id="banner-make-it-worse" class="make-it-worse">Make It Worse</button>
+      <p class="small">Shuffles the banner colours, background, font, icon, layout, call to action and animation. Your title and tagline are never changed. Nothing is saved until you press Save BannerSwap.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tagline</legend>
+      <label for="tagline">Tagline (max {{ bannerswap.tagline_max }} characters)</label>
+      <input type="text" id="tagline" name="tagline" maxlength="{{ bannerswap.tagline_max }}" value="{{ bannerswap.tagline }}">
+      {{ field_error('tagline') }}
+      {% if bannerswap.source == 'ai' %}<p class="small tagline-note">(automatically suggested)</p>{% endif %}
+      <p class="small">No advertisers. Just neighbours.</p>
+      <button type="submit" name="reset_tagline" value="1">Reset tagline</button>
+    </fieldset>
+
+    <div class="editor-actions">
+      <button type="submit">Save BannerSwap</button>
+      <button type="submit" id="banner-preview-refresh" formaction="{{ url_for('editor.preview_bannerswap') }}" formtarget="bannerswap-preview-frame">Preview Banner</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel editor-panel" id="bannerswap-preview-pane">
+  <h2 class="panel-title">Banner Preview</h2>
+  <p class="small" id="banner-preview-status" role="status">Showing your saved banner. Changes appear here as you make them. Nothing is saved until you press Save BannerSwap.</p>
+  <iframe name="bannerswap-preview-frame" id="bannerswap-preview-frame" class="preview-frame bannerswap-preview-frame"
+          title="Preview of your BannerSwap banner" sandbox=""
+          src="{{ url_for('editor.preview_bannerswap') }}"
+          data-preview-url="{{ url_for('editor.preview_bannerswap') }}"></iframe>
+</section>
+
+<script src="{{ url_for('static', filename='js/banner-make-it-worse.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/banner-preview.js') }}" defer></script>
+{% endblock %}

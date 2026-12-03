@@ -25,6 +25,7 @@ from app.models import (  # noqa: E402
     Website,
     generate_site_number,
 )
+from app.services import bannerswap  # noqa: E402
 from scripts import demo_data  # noqa: E402
 
 
@@ -45,6 +46,36 @@ def _add_friendship(sites, requester_name, addressee_name, status, now):
         responded_at=now if status == FRIENDSHIP_ACCEPTED else None,
     )
     db.session.add(friendship)
+
+
+def _bannerswap_fields(entry):
+    """Validated Website column values for an entry's optional bannerswap dict."""
+    spec = entry.get("bannerswap")
+    if not spec:
+        return {}
+    name = entry["username"]
+    config = spec.get("config")
+    if config is not None:
+        config, errors = bannerswap.validate_config(config)
+        if errors:
+            raise SeedError(f"Invalid banner_config for {name}: {errors}")
+    tagline, error = bannerswap.validate_tagline(spec.get("stored_tagline", ""))
+    if error:
+        raise SeedError(f"Invalid stored_tagline for {name}: {error}")
+    source = spec.get("tagline_source", bannerswap.TAGLINE_SOURCE_DEFAULT)
+    if source not in (
+        bannerswap.TAGLINE_SOURCE_DEFAULT,
+        bannerswap.TAGLINE_SOURCE_AI,
+        bannerswap.TAGLINE_SOURCE_CUSTOM,
+    ):
+        raise SeedError(f"Invalid tagline_source for {name}: {source!r}")
+    return {
+        "bannerswap_enabled": bool(spec.get("enabled", False)),
+        "bannerswap_auto_tagline": bool(spec.get("auto_tagline", True)),
+        "banner_config": config,
+        "stored_tagline": tagline,
+        "tagline_source": source,
+    }
 
 
 def seed(app):
@@ -87,6 +118,7 @@ def seed(app):
                     tags=list(entry["tags"]),
                     classification_pending=False,
                     visitor_count=entry["visitor_count"],
+                    **_bannerswap_fields(entry),
                 )
                 db.session.add(site)
                 db.session.flush()

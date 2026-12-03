@@ -402,8 +402,166 @@
   outline-offset: 2px;
 }
 .webring-panel a:focus { outline-color: #ffff00; }
+/* ---------- BannerSwap (468x60 banner exchange) ----------
+   Colours, font and background come ONLY from --bs-bg / --bs-text / --bs-font
+   set inline on the banner from the advertised site's own config. Nothing
+   here reads the Host's body variables, so the Host theme cannot leak in. */
+.bannerswap-wrap {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 14px auto;
+  text-align: center;
+}
+.bannerswap-banner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(468px, 100%);
+  aspect-ratio: 468 / 60;
+  margin: 0 auto;
+  padding: 2px 6px;
+  overflow: hidden;
+  text-align: left;
+  text-decoration: none;
+  border: 3px outset #c0c0c0;
+  background-color: var(--bs-bg, #ffffff);
+  color: var(--bs-text, #000000);
+  font-family: var(--bs-font, "Times New Roman", Times, serif);
+  line-height: 1.1;
+}
+.bannerswap-banner:visited { color: var(--bs-text, #000000); }
+.bannerswap-banner:hover { border-style: groove; }
+.bannerswap-banner:active { border-style: inset; }
+.bannerswap-banner:focus { outline: 2px solid #ff6600; outline-offset: 2px; }
+.bannerswap-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.bannerswap-title {
+  font-size: clamp(11px, 3.6vw, 18px);
+  font-weight: bold;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bannerswap-tagline {
+  font-size: clamp(9px, 2.8vw, 13px);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bannerswap-meta {
+  font-size: clamp(8px, 2.2vw, 10px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+.bannerswap-icon {
+  flex: 0 0 auto;
+  font-size: clamp(16px, 5vw, 28px);
+  line-height: 1;
+}
+.bannerswap-cta {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border: 2px outset #dddddd;
+  background: #ffff00;
+  color: #cc0000;
+  font: bold clamp(9px, 2.6vw, 12px) Arial, Helvetica, sans-serif;
+  white-space: nowrap;
+  animation: bannerswap-blink 2s steps(1, end) infinite;
+}
+@keyframes bannerswap-blink {
+  0%, 60% { background: #ffff00; }
+  61%, 100% { background: #ffcc00; }
+}
+
+/* Layouts */
+.bannerswap-layout-stacked { flex-direction: column; justify-content: center; text-align: center; gap: 0; }
+.bannerswap-layout-stacked .bannerswap-icon,
+.bannerswap-layout-stacked .bannerswap-meta { display: none; }
+.bannerswap-layout-stacked .bannerswap-cta { position: static; padding: 0 5px; }
+.bannerswap-layout-badge-left .bannerswap-icon {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+  border-right: 2px ridge currentColor;
+}
+
+/* Background patterns (same tiles as the page backgrounds, scoped to the banner) */
+.bannerswap-bg-solid { background-image: none; }
+.bannerswap-bg-starfield { background-image: url("../images/backgrounds/starfield.svg"); background-size: 64px 64px; }
+.bannerswap-bg-flames { background-image: url("../images/backgrounds/flames.svg"); background-size: 24px 32px; }
+.bannerswap-bg-brick { background-image: url("../images/backgrounds/brick.svg"); background-size: 32px 16px; }
+.bannerswap-bg-marble { background-image: url("../images/backgrounds/marble.svg"); background-size: 100px 100px; }
+.bannerswap-bg-clouds { background-image: url("../images/backgrounds/clouds.svg"); background-size: 100px 60px; }
+.bannerswap-bg-paw-prints { background-image: url("../images/backgrounds/paw-prints.svg"); background-size: 48px 48px; }
+.bannerswap-bg-checkerboard {
+  background-image: conic-gradient(
+    rgba(0, 0, 0, 0.35) 0 25%, rgba(255, 255, 255, 0.4) 0 50%,
+    rgba(0, 0, 0, 0.35) 0 75%, rgba(255, 255, 255, 0.4) 0);
+  background-size: 24px 24px;
+}
+.bannerswap-bg-brushed-metal {
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 1px, rgba(0, 0, 0, 0.22) 1px 2px, transparent 2px 3px);
+}
+.bannerswap-bg-circuit-board {
+  background-image:
+    linear-gradient(90deg, rgba(0, 255, 120, 0.5) 1px, transparent 1px),
+    linear-gradient(rgba(0, 255, 120, 0.5) 1px, transparent 1px);
+  background-size: 25px 25px;
+}
+.bannerswap-bg-neon-geometry {
+  background-image:
+    linear-gradient(135deg, rgba(255, 0, 255, 0.5) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(0, 255, 255, 0.5) 25%, transparent 25%);
+  background-size: 30px 30px;
+}
+.bannerswap-bg-rainbow-gradient {
+  background-image: linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #33cc33, #0099ff, #6633cc, #ff00cc);
+}
+
+/* Optional banner animations (slow, never faster than 1 Hz) */
+.bannerswap-anim-blink .bannerswap-title { animation: bannerswap-title-blink 2s steps(1, end) infinite; }
+@keyframes bannerswap-title-blink { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0.35; } }
+.bannerswap-anim-pulse { animation: bannerswap-pulse 3s ease-in-out infinite; }
+@keyframes bannerswap-pulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+.bannerswap-anim-slide .bannerswap-tagline { animation: bannerswap-slide 6s ease-in-out infinite alternate; }
+@keyframes bannerswap-slide { 0% { transform: translateX(0); } 100% { transform: translateX(6px); } }
+
+/* House banner: fixed Cyberstead look, no per-site variables */
+.bannerswap-house {
+  background-color: #000080;
+  background-image: url("../images/backgrounds/starfield.svg");
+  background-size: 64px 64px;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  border-color: #6699ff;
+}
+.bannerswap-house:visited { color: #ffffff; }
+.bannerswap-house .bannerswap-title { color: #ffff00; text-shadow: 1px 1px 0 #000000; }
+
+.bannerswap-credit {
+  margin: 2px 0 0;
+  font: 9px Arial, Helvetica, sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
 /* ---------- Reduced motion: everything holds still ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .bannerswap-cta,
+  .bannerswap-anim-blink .bannerswap-title,
+  .bannerswap-anim-pulse,
+  .bannerswap-anim-slide .bannerswap-tagline { animation: none !important; }
   .banner-text,
   .banner-icon,
   .banner-flashing-notice .banner-text,

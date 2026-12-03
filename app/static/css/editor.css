@@ -49,3 +49,13 @@
   .control-grid { grid-template-columns: 1fr; }
   .control-grid label { text-align: left; }
 }
+
+/* BannerSwap section: swatch radios, no hex entry. */
+.editor-form .swatch-group { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.editor-form label.swatch { display: inline-flex; align-items: center; gap: 3px; margin: 2px 0; font-weight: normal; font-size: 11px; }
+.swatch-chip { display: inline-block; width: 18px; height: 18px; border: 2px outset #ffffff; }
+.editor-form label.swatch input:checked + .swatch-chip { border: 2px solid #000000; outline: 2px solid #ff6600; }
+.editor-form label.swatch input:focus + .swatch-chip { outline: 2px solid #ff6600; }
+#bannerswap-form button { font: bold 13px Verdana, Arial, sans-serif; padding: 4px 14px; background: #d4d0c8; color: #000000; border: 2px outset #ffffff; border-radius: 0; cursor: pointer; margin-top: 6px; }
+#bannerswap-form button:active { border-style: inset; }
+.bannerswap-preview-frame { height: 120px; }
