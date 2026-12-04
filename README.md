@@ -14,7 +14,7 @@ cp .env.example .env    # optional; local defaults work without it
 python run.py
 ```
 
-The development server binds to `127.0.0.1` only.
+`python run.py` starts Gunicorn (`gunicorn run:app`, configured in `gunicorn.conf.py`). It binds to `127.0.0.1` only and uses port 5000, or `PORT` if set.
 
 ## Configuration
 

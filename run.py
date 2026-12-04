@@ -1,13 +1,10 @@
-"""Local development entry point."""
+"""Local entry point. `app` is the WSGI callable served by Gunicorn (run:app)."""
 import os
-
+import sys
 from app import create_app
 
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(
-        host="127.0.0.1",
-        port=int(os.environ.get("PORT", 5000)),
-        debug=app.config["APP_ENV"] == "development",
-    )
+    # Serve with Gunicorn (config in gunicorn.conf.py).
+    os.execvp(sys.executable, [sys.executable, "-m", "gunicorn", "run:app"])
