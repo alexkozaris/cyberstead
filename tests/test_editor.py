@@ -57,7 +57,6 @@ def form(title="My Page", body="Hello world", font="Times New Roman", **extra):
         "divider": d["divider"],
         "counter": d["counter"],
         "marquee": "",
-        "webring_panel": "on",
     }
     for key, value in d["colours"].items():
         data[f"colour_{key}"] = value
@@ -395,6 +394,12 @@ def test_edit_page_links_to_bannerswap_but_has_no_form(client):
     assert 'href="/homestead/bannerswap"' in body
     assert 'id="bannerswap-form"' not in body
     assert "banner-make-it-worse" not in body
+
+
+def test_edit_page_has_no_webring_checkbox(client):
+    claimed(client, "alice")
+    body = client.get("/homestead/edit").get_data(as_text=True)
+    assert 'name="webring_panel"' not in body
 
 
 def test_bannerswap_success_redirects_to_settings_page(client):

@@ -7,7 +7,7 @@ DESTRUCTIVE. Run explicitly:
 Safety checks (all must pass, otherwise nothing is touched):
   * --yes is given,
   * APP_ENV is not "production",
-  * the database is the SQLite file instance/cyberstead-demo.db, or DEMO_MODE=1.
+  * the database is the SQLite file instance/cyberstead-demo.db.
 """
 import argparse
 import sys
@@ -61,27 +61,29 @@ def check_safe(app):
     if app.config.get("APP_ENV") == "production":
         raise DemoResetRefused("Refusing to reset: APP_ENV is 'production'.")
     uri = app.config["SQLALCHEMY_DATABASE_URI"]
-    if app.config.get("DEMO_MODE") or is_demo_database(uri):
+    if is_demo_database(uri):
         return
     raise DemoResetRefused(
         f"Refusing to reset '{uri}': it is not the demo database. Point DATABASE_URL at "
-        f"instance/{DEMO_DB_FILENAME} (for example sqlite:///{DEMO_DB_FILENAME}) or set DEMO_MODE=1."
+        f"instance/{DEMO_DB_FILENAME} (for example sqlite:///{DEMO_DB_FILENAME})."
     )
 
 
-def reset(app):
+def reset(app, with_webring_input=False):
     """Drop all tables, recreate them and seed. Returns the seed counts."""
     check_safe(app)
     with app.app_context():
         db.session.remove()
         db.drop_all()
         db.create_all()
-    return seed(app)
+    return seed(app, with_webring_input=with_webring_input)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Reset and reseed the Cyberstead demo database.")
     parser.add_argument("--yes", action="store_true", help="confirm the destructive reset")
+    parser.add_argument("--with-webring-input", action="store_true",
+                        help="also seed 9 extra Homesteads in 3 clusters, in no webring")
     args = parser.parse_args(argv)
 
     if not args.yes:
@@ -92,7 +94,7 @@ def main(argv=None):
 
     app = create_app()
     try:
-        counts = reset(app)
+        counts = reset(app, with_webring_input=args.with_webring_input)
     except DemoResetRefused as error:
         print(error, file=sys.stderr)
         return 1

@@ -1,4 +1,4 @@
-"""Neighbours (friendships), webring membership/navigation and the webring panel."""
+"""Neighbours (friendships) and their separation from stored webrings."""
 import random
 from datetime import datetime, timezone
 
@@ -6,7 +6,7 @@ import pytest
 
 from app.extensions import db
 from app.models import (
-    FRIENDSHIP_ACCEPTED, FRIENDSHIP_PENDING, Friendship, User, Website,
+    FRIENDSHIP_ACCEPTED, FRIENDSHIP_PENDING, Friendship, User, Webring, Website,
 )
 from app.services import friendships, webrings
 from app.services.friendships import FriendshipError
@@ -221,118 +221,85 @@ def test_route_decline_cancel_remove_permissions(client):
     assert db.session.get(Friendship, g2.id) is None
 
 
-# ---- ring membership ----
+# ---- friendships and stored webrings ----
 
-def test_pending_excluded_from_rings(app):
+def stored_ring(sites):
+    """A manual Webring whose accepted members are `sites` (first is creator)."""
+    ring = webrings.create_community(sites[0], "Test Ring", "A ring made for the tests.")
+    for site in sites[1:]:
+        membership = webrings.invite(ring, sites[0], site)
+        webrings.respond(membership.id, site, "accept")
+    return ring
+
+
+def test_friendship_alone_creates_no_ring(app):
+    sites = chain(3)
+    assert Webring.query.count() == 0
+    assert webrings.active_rings_for(sites[0]) == []
+
+
+def test_friendship_changes_never_touch_memberships(app):
+    a, b = make_site("a", 1), make_site("b", 2)
+    ring = stored_ring([a, b])
+    before = sorted((m.website_id, m.status) for m in ring.memberships)
+    friendship = friendships.request_friendship(a, b)
+    friendships.accept(friendship.id, b)
+    friendships.remove(friendship.id, a)
+    db.session.refresh(ring)
+    assert sorted((m.website_id, m.status) for m in ring.memberships) == before
+
+
+def test_conversion_turns_friendship_components_into_rings(app):
+    sites = chain(3)
+    created = webrings.convert_friendship_rings()
+    assert len(created) == 1
+    assert webrings.active_member_ids(created[0].id) == sorted(s.id for s in sites)
+
+
+def test_pending_requests_do_not_convert(app):
     a, b = make_site("a", 1), make_site("b", 2)
     befriend(a, b, status=FRIENDSHIP_PENDING)
-    assert webrings.ring_for_website(a.id) == [a.id]
+    assert webrings.convert_friendship_rings() == []
 
 
-def test_component_membership_is_transitive(app):
-    sites = chain(4)
-    other = make_site("lone", 3000)
-    ids = sorted(s.id for s in sites)
-    for s in sites:
-        assert webrings.ring_for_website(s.id) == ids
-    assert webrings.ring_for_website(other.id) == [other.id]
-
-
-def test_separate_components_stay_separate(app):
-    a, b = make_site("a", 1), make_site("b", 2)
-    c, d = make_site("c", 3), make_site("d", 4)
-    befriend(a, b)
-    befriend(c, d)
-    assert webrings.ring_for_website(a.id) == sorted([a.id, b.id])
-    assert webrings.ring_for_website(c.id) == sorted([c.id, d.id])
-
-
-def test_unpublished_members_excluded_and_break_ring(app):
-    a, b, c = chain(3)
-    b.is_published = False
-    db.session.commit()
-    assert webrings.ring_for_website(b.id) == []
-    assert webrings.ring_for_website(a.id) == [a.id]
-    assert webrings.ring_for_website(c.id) == [c.id]
-
-
-def test_wraparound_prev_next(app):
-    sites = chain(3)
-    ring = webrings.ring_for_website(sites[0].id)
-    first, last = ring[0], ring[-1]
-    assert webrings.prev_next(ring, first)[0] == last
-    assert webrings.prev_next(ring, last)[1] == first
-    assert webrings.prev_next(ring, ring[1]) == (first, last)
-
-
-def test_random_never_returns_current(app):
-    sites = chain(4)
-    ring = webrings.ring_for_website(sites[0].id)
-    rng = random.Random(1)
-    for current in ring:
-        for _ in range(20):
-            assert webrings.random_member(ring, current, rng) != current
-    assert webrings.random_member([sites[0].id], sites[0].id) is None
-
-
-# ---- ring routes ----
+# ---- legacy ring routes ----
 
 def canonical(site):
     return f"/{site.category}/{site.site_number}/"
 
 
-def test_ring_routes_redirect_to_canonical_urls(client):
-    sites = chain(3)
-    ring = webrings.ring_for_website(sites[0].id)
-    by_id = {s.id: s for s in sites}
-    me = by_id[ring[0]]
-    prev_site, next_site = by_id[ring[-1]], by_id[ring[1]]
-
-    resp = client.get(f"/neighbours/ring/{me.site_number}/previous")
-    assert resp.status_code == 302 and resp.headers["Location"].endswith(canonical(prev_site))
-    resp = client.get(f"/neighbours/ring/{me.site_number}/next")
-    assert resp.status_code == 302 and resp.headers["Location"].endswith(canonical(next_site))
-    resp = client.get(f"/neighbours/ring/{me.site_number}/random")
-    assert resp.status_code == 302
-    loc = resp.headers["Location"]
-    assert not loc.endswith(canonical(me))
-    assert any(loc.endswith(canonical(s)) for s in sites if s is not me)
-
-
-def test_ring_routes_404_for_lone_unpublished_or_unknown(client):
-    lone = make_site("lone", 1)
-    draft = make_site("draft", 2, published=False)
-    for n in (lone.site_number, draft.site_number, 9876):
-        for action in ("previous", "next", "random"):
-            assert client.get(f"/neighbours/ring/{n}/{action}").status_code == 404
-
-
-# ---- webring panel ----
-
-def test_panel_renders_with_links_and_count(client):
-    sites = chain(3)
-    me = sites[0]
-    resp = client.get(canonical(me))
-    assert resp.status_code == 200
-    body = resp.get_data(as_text=True)
-    assert 'class="webring-panel"' in body
+def test_legacy_ring_routes_redirect_to_homestead_page(client):
+    site = make_site("a", 1)
     for action in ("previous", "next", "random"):
-        assert f"/neighbours/ring/{me.site_number}/{action}" in body
+        resp = client.get(f"/neighbours/ring/{site.site_number}/{action}")
+        assert resp.status_code == 302
+        assert resp.headers["Location"].endswith(canonical(site))
+
+
+# ---- webring widget ----
+
+def test_widget_renders_with_links_and_count(client):
+    sites = [make_site(f"u{n}", 2000 + n) for n in range(3)]
+    ring = stored_ring(sites)
+    body = client.get(canonical(sites[0])).get_data(as_text=True)
+    assert 'class="webring-widget' in body
+    for action in ("previous", "next", "random"):
+        assert f"/rings/{ring.id}/from/{sites[0].site_number}/{action}" in body
     assert "3 Homesteads in this ring" in body
 
 
-def test_panel_absent_for_ring_of_one(client):
+def test_widget_absent_without_a_ring(client):
     me = make_site("lone", 1)
-    pending_peer = make_site("peer", 2)
-    befriend(me, pending_peer, status=FRIENDSHIP_PENDING)
+    peer = make_site("peer", 2)
+    befriend(me, peer)
     body = client.get(canonical(me)).get_data(as_text=True)
-    assert "webring-panel" not in body
+    assert "webring-widget" not in body
 
 
-def test_panel_absent_when_disabled_in_customisation(client):
-    sites = chain(2)
-    me = sites[0]
-    me.published_customisation = {"webring_panel": False}
+def test_widget_ignores_old_customisation_switch(client):
+    sites = [make_site("a", 1), make_site("b", 2)]
+    stored_ring(sites)
+    sites[0].published_customisation = {"webring_panel": False}
     db.session.commit()
-    body = client.get(canonical(me)).get_data(as_text=True)
-    assert "webring-panel" not in body
+    body = client.get(canonical(sites[0])).get_data(as_text=True)
+    assert "webring-widget" in body

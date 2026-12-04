@@ -8,8 +8,17 @@ from app.models import (
     FRIENDSHIP_ACCEPTED,
     FRIENDSHIP_PENDING,
     Activity,
+    MEMBERSHIP_ACCEPTED,
+    MEMBERSHIP_DECLINED,
+    MEMBERSHIP_INVITED,
+    MEMBERSHIP_LEFT,
+    WEBRING_AI,
+    WEBRING_MANUAL,
     Friendship,
     User,
+    Webring,
+    WebringMembership,
+    WebringPost,
     Website,
 )
 from app.neighbourhoods import NEIGHBOURHOOD_KEYS
@@ -40,6 +49,8 @@ def test_seed_counts(seeded):
         "activities": expected_activities,
         "accepted": len(demo_data.ACCEPTED_FRIENDSHIPS),
         "pending": len(demo_data.PENDING_REQUESTS),
+        "webrings": len(demo_data.CONVERTED_RING_NAMES) + len(demo_data.WEBRINGS),
+        "board_posts": len(demo_data.BOARD_POSTS),
     }
     with app.app_context():
         assert User.query.count() == counts["users"]
@@ -73,19 +84,67 @@ def test_seed_passwords_hashed_and_demo_login_works(seeded):
     assert "/login" not in response.headers["Location"]
 
 
-def test_seed_builds_rings_of_four_and_three(seeded):
+def test_seed_converts_friendship_rings(seeded):
     app, _ = seeded
     with app.app_context():
-        graph = webrings.load_graph()
         ids = {s.owner.username: s.id for s in Website.query.all()}
-        ring_a = webrings.ring_for(ids["turbo_tony"], graph)
-        ring_b = webrings.ring_for(ids["rom_hoarder"], graph)
-        assert webrings.member_count(ring_a) == 4
-        assert webrings.member_count(ring_b) == 3
-        assert set(ring_a).isdisjoint(ring_b)
-        # Pending requests never join a ring.
-        assert ids["thrash_terry"] not in ring_a
-        assert not webrings.has_ring(webrings.ring_for(ids["thrash_terry"], graph))
+        by_name = {r.name: r for r in Webring.query.all()}
+        ring_a = by_name[demo_data.CONVERTED_RING_NAMES[0]]
+        ring_b = by_name[demo_data.CONVERTED_RING_NAMES[1]]
+        assert ring_a.origin == ring_b.origin == WEBRING_MANUAL
+        assert len(webrings.active_member_ids(ring_a.id)) == 4
+        assert len(webrings.active_member_ids(ring_b.id)) == 3
+        # Pending friendship requests never join a ring.
+        assert ids["thrash_terry"] not in webrings.active_member_ids(ring_a.id)
+        assert ids["toastmaster_ted"] not in webrings.active_member_ids(ring_b.id)
+
+
+def test_seed_webring_coverage(seeded):
+    app, _ = seeded
+    with app.app_context():
+        rings = Webring.query.all()
+        assert sum(r.origin == WEBRING_MANUAL for r in rings) >= 3
+        assert sum(r.origin == WEBRING_AI for r in rings) >= 3
+        categories = {s.id: s.category for s in Website.query.all()}
+        spanning = [
+            r for r in rings
+            if len({categories[i] for i in webrings.active_member_ids(r.id)}) >= 3
+        ]
+        assert spanning
+        analog = Webring.query.filter_by(name="The Analog Afterlife").one()
+        assert analog.origin == WEBRING_AI and analog in spanning
+        counts = {}
+        for m in WebringMembership.query.filter_by(status=MEMBERSHIP_ACCEPTED):
+            counts[m.website_id] = counts.get(m.website_id, 0) + 1
+        assert any(n > 1 for n in counts.values())
+        invited = WebringMembership.query.filter_by(status=MEMBERSHIP_INVITED).all()
+        assert len(invited) >= 3
+        assert all(m.explanation and m.webring.origin == WEBRING_AI for m in invited)
+        assert WebringMembership.query.filter_by(status=MEMBERSHIP_DECLINED).count() >= 1
+        assert WebringMembership.query.filter_by(status=MEMBERSHIP_LEFT).count() >= 1
+        assert any(m.website.owner.username == "garage_gail" for m in invited)
+
+
+def test_seed_board_posts_come_from_accepted_members(seeded):
+    app, _ = seeded
+    with app.app_context():
+        posts = WebringPost.query.all()
+        assert len({p.webring_id for p in posts}) >= 2
+        for post in posts:
+            assert webrings.is_accepted_member(post.webring_id, post.website_id)
+
+
+def test_seed_fails_clearly_for_unknown_username(app, monkeypatch):
+    monkeypatch.setattr(demo_data, "BOARD_POSTS", [("The Analog Afterlife", "nobody", "Hello there", 1)])
+    with pytest.raises(SeedError, match="nobody"):
+        seed(app)
+
+
+def test_seed_rejects_post_by_non_accepted_member(app, monkeypatch):
+    monkeypatch.setattr(
+        demo_data, "BOARD_POSTS", [("The Analog Afterlife", "garage_gail", "Hello there", 1)])
+    with pytest.raises(SeedError, match="not an accepted member"):
+        seed(app)
 
 
 def test_seed_twice_raises(seeded):
@@ -134,16 +193,24 @@ def test_reset_refuses_non_demo_database_without_destroying_data(app):
         assert User.query.count() == len(demo_data.HOMESTEADS)
 
 
-def test_reset_refuses_in_production(tmp_path):
-    flask_app = _app_for(f"sqlite:///{tmp_path / 'cyberstead-demo.db'}", APP_ENV="production", DEMO_MODE=True)
+def test_reset_refuses_in_production(tmp_path, monkeypatch):
+    monkeypatch.setattr(reset_demo, "INSTANCE_DIR", tmp_path)
+    flask_app = _app_for(f"sqlite:///{tmp_path / 'cyberstead-demo.db'}", APP_ENV="production")
     with pytest.raises(DemoResetRefused):
         check_safe(flask_app)
 
 
-def test_reset_works_on_demo_marked_database(tmp_path):
-    # The demo rule requires instance/cyberstead-demo.db or DEMO_MODE=1; use DEMO_MODE
-    # with a demo-named temp file so the real instance directory is never touched.
-    flask_app = _app_for(f"sqlite:///{tmp_path / 'cyberstead-demo.db'}", DEMO_MODE=True)
+def test_reset_ignores_demo_mode_setting(app):
+    app.config["DEMO_MODE"] = True
+    with pytest.raises(DemoResetRefused):
+        check_safe(app)
+
+
+def test_reset_works_on_demo_marked_database(tmp_path, monkeypatch):
+    # The demo rule requires instance/cyberstead-demo.db. Point the instance directory at
+    # tmp_path so the real instance directory is never touched.
+    monkeypatch.setattr(reset_demo, "INSTANCE_DIR", tmp_path)
+    flask_app = _app_for(f"sqlite:///{tmp_path / 'cyberstead-demo.db'}")
     with flask_app.app_context():
         db.create_all()
         db.session.add(User(username="leftover", password_hash="x"))
@@ -248,8 +315,9 @@ def test_seed_makes_no_bedrock_call(app):
     assert calls == []
 
 
-def test_reseed_is_repeatable_for_bannerswap_data(tmp_path):
-    flask_app = _app_for(f"sqlite:///{tmp_path / 'cyberstead-demo.db'}", DEMO_MODE=True)
+def test_reseed_is_repeatable_for_bannerswap_data(tmp_path, monkeypatch):
+    monkeypatch.setattr(reset_demo, "INSTANCE_DIR", tmp_path)
+    flask_app = _app_for(f"sqlite:///{tmp_path / 'cyberstead-demo.db'}")
     flask_app.config["BEDROCK_CLIENT_FACTORY"] = _forbid_bedrock
 
     def snapshot():

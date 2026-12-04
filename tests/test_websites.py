@@ -193,15 +193,14 @@ def test_banner_absent_for_unpublished_draft_of_participant(client, draw):
 
 
 def test_banner_follows_webring_panel_in_footer(client, draw):
-    from app.services import friendships
-
+    from app.services import webrings
     host = _participant("alice", 2005)
     other = _participant("bob", 2006)
-    friendship = friendships.request_friendship(host, other)
-    friendships.accept(friendship.id, other)
-
+    ring_row = webrings.create_community(host, "Footer Ring", "A ring for the footer test.")
+    membership = webrings.invite(ring_row, host, other)
+    webrings.respond(membership.id, other, "accept")
     body = client.get(url(host)).get_data(as_text=True)
-    ring = body.index('class="webring-panel"')
+    ring = body.index('class="webring-section"')
     banner = body.index('class="bannerswap-wrap"')
     footer = body.index('class="cyberstead-footer"')
     assert footer < ring < banner

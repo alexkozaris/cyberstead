@@ -1,0 +1,35 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ webring.name }} board - Cyberstead{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1 class="panel-title">{{ webring.name }}: Message Board</h1>
+  <p class="small">Members only. Newest messages first. <a href="{{ url_for('rings.detail', ring_id=webring.id) }}">Back to the Webring</a> | <a href="{{ url_for('rings.ringmaster') }}">The Ringmaster</a></p>
+</section>
+<section class="panel">
+  <h2 class="panel-title">Sign the Board</h2>
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="form-grid" action="{{ url_for('rings.board_page', ring_id=webring.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="board-body">Message</label>
+    <textarea id="board-body" name="body" rows="4" maxlength="{{ post_max }}" required></textarea>
+    <div class="form-actions"><button type="submit" class="bevel-button">Post Message</button> <span class="small">Plain text, up to {{ post_max }} characters.</span></div>
+  </form>
+</section>
+<section class="panel">
+  <h2 class="panel-title">Messages ({{ posts|length }})</h2>
+  {% for post in posts %}
+  <div class="board-post">
+    <p class="board-meta"><strong>{{ post.website.published_title or post.website.title or 'Untitled Homestead' }}</strong> <span class="small">{{ post.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span></p>
+    <p class="board-body">{{ post.body }}</p>
+    {% if post.website_id == website.id %}
+    <form class="inline-form" method="post" action="{{ url_for('rings.delete_board_post', ring_id=webring.id, post_id=post.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="bevel-button">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <p>No messages yet. Be the first to sign the board!</p>
+  {% endfor %}
+</section>
+{% endblock %}

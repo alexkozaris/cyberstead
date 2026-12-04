@@ -90,22 +90,32 @@
 {%- endif -%}
 {% endmacro %}
 
-{# ---- 7. Webring panel: ring is None or a dict with count and previous/next/random URLs ---- #}
-{% macro webring_panel(ring) %}
-{%- if ring -%}
-<nav class="webring-panel" aria-label="Webring">
-  <p class="webring-heading"><span class="webring-glyph" aria-hidden="true">&#x1F310;&#x26D3;</span> Cyberstead Webring</p>
+{# ---- 7. Webring widgets: rings is a list of dicts from webrings.widgets_for (empty = nothing).
+        Plain links only. The ring name and description are plain text, autoescaped. ---- #}
+{% macro webring_widget(ring) %}
+<nav class="webring-widget{% if ring.highlighted %} webring-highlight{% endif %}" aria-label="Webring: {{ ring.name }}">
+  <p class="webring-heading"><span class="webring-glyph" aria-hidden="true">&#x1F310;&#x26D3;</span> {{ ring.name }}</p>
+  {% if ring.description %}<p class="webring-description">{{ ring.description }}</p>{% endif %}
   <p class="webring-links">
     <a href="{{ ring.previous_url }}">&laquo; Previous</a> |
     <a href="{{ ring.random_url }}">Random</a> |
-    <a href="{{ ring.next_url }}">Next &raquo;</a>
+    <a href="{{ ring.next_url }}">Next &raquo;</a> |
+    <a href="{{ ring.members_url }}">Members</a>
   </p>
-  <p class="webring-count">{{ ring.count }} Homesteads in this ring</p>
+  <p class="webring-count">{{ ring.count }} Homestead{{ '' if ring.count == 1 else 's' }} in this ring</p>
+  <p class="webring-origin">
+    {%- if ring.is_ai %}<span class="webring-ai-badge" title="Found by The Ringmaster">Discovered by AI</span> Found by The Ringmaster
+    {%- else %}Started by a Webmaster{% endif -%}
+  </p>
 </nav>
+{% endmacro %}
+{% macro webring_section(rings) %}
+{%- if rings -%}
+<section class="webring-section" aria-label="Webrings">
+  {% for ring in rings %}{{ webring_widget(ring) }}{% endfor %}
+</section>
 {%- endif -%}
 {% endmacro %}
-
-
 {# ---- 8. Guestbook: entries is None (off) or a list of GuestbookEntry, newest first.
         Messages and usernames are plain text and autoescaped. ---- #}
 {% macro guestbook(entries, site, can_sign, is_owner, current_user_id, error, max_length, login_url, segment) %}

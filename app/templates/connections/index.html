@@ -19,7 +19,7 @@
 {% block content %}
 <section class="panel">
   <h1 class="panel-title">My Neighbours</h1>
-  <p>Neighbours are Homesteads you have connected with. Connected Neighbours form a Webring.
+  <p>Neighbours are Homesteads you have connected with. Webrings are separate: visit <a href="{{ url_for('rings.ringmaster') }}">The Ringmaster</a> to join or start one.
   {% if not website.is_published %}
   <strong>Publish your Homestead</strong> before sending requests.
   <a href="{{ url_for('editor.edit') }}">Go to the editor</a>.

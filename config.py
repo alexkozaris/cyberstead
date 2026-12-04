@@ -39,8 +39,8 @@ class Config:
     BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "")
     AI_CONNECT_TIMEOUT = _env_float("AI_CONNECT_TIMEOUT", 3)
     AI_READ_TIMEOUT = _env_float("AI_READ_TIMEOUT", 20)
+    RINGMASTER_READ_TIMEOUT = _env_float("RINGMASTER_READ_TIMEOUT", 60)
     AI_ENABLED = _env_bool("AI_ENABLED", True)
-    DEMO_MODE = _env_bool("DEMO_MODE", False)
 
     WTF_CSRF_ENABLED = True
     SESSION_COOKIE_HTTPONLY = True
@@ -55,5 +55,4 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
     AI_ENABLED = False
-    DEMO_MODE = False
     BEDROCK_MODEL_ID = "test-model"

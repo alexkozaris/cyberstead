@@ -56,7 +56,6 @@ def _form_customisation():
         "decorations": form.getlist("decorations"),
         "badges": form.getlist("badges"),
         "marquee": form.get("marquee", ""),
-        "webring_panel": form.get("webring_panel") == "on",
         "guestbook": form.get("guestbook") == "on",
         "colours": {
             key: form.get(f"colour_{key}", "") for key in customisation.COLOUR_KEYS
@@ -210,7 +209,7 @@ def preview():
             theme=theme,
             font_css=customisation.font_stack(theme["font"]),
             visitor_count=website.visitor_count,
-            ring=None,
+            rings=[],
         ),
         status,
     )

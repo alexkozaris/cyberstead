@@ -689,3 +689,424 @@ PENDING_REQUESTS = [
     ("garage_gail", "thrash_terry"),
     ("toastmaster_ted", "rom_hoarder"),    # to a site that is in Ring B
 ]
+
+# ---------------------------------------------------------------- Webrings
+# WEBRINGS: stored webrings other than the two converted friendship rings
+# (those are created by convert_friendship_rings and are named
+# "<creator's title> and Neighbours": see CONVERTED_RING_NAMES).
+# Each entry: name, description, origin ("manual" or "ai"), creator (username,
+# manual only) and members as (username, status, explanation). Explanations
+# are the Ringmaster's stored reasons (AI rings only) and mention only tags
+# or updates of the Homestead they describe. Statuses: accepted, invited,
+# declined, left. Text is original and fictional; seeding validates it with
+# the same rules as live AI output.
+CONVERTED_RING_NAMES = (
+    "Tony's Turbo Garage and Neighbours",      # turbo_tony, marge_roadtrips, starry_sue, mulder_wannabe
+    "The Motherboard Museum and Neighbours",   # rom_hoarder, dusty_dave, pixel_pete
+)
+
+WEBRINGS = [
+    {
+        "name": "Basement Tapes Collective",
+        "description": "Loud guitars, four-track hiss and band shirts. Bring your own earplugs.",
+        "origin": "manual",
+        "creator": "garage_gail",
+        "members": [
+            ("garage_gail", "accepted", None),
+            ("thrash_terry", "accepted", None),
+        ],
+    },
+    {
+        "name": "The Analog Afterlife",
+        "description": "Obsolete on purpose: old computers, arcade cabinets, tape machines and the people who keep them alive.",
+        "origin": "ai",
+        "members": [
+            ("rom_hoarder", "accepted", "Your vintage computers and motherboard collection sit at the heart of this ring."),
+            ("dusty_dave", "accepted", "Your vintage computers, arcade games and memorabilia connect hardware and nostalgia."),
+            ("pixel_pete", "accepted", "Your arcade and game collecting pages fit a ring about keeping old machines running."),
+            ("garage_gail", "invited", "Your four-track tapes are the audio cousin of the vintage hardware collected here."),
+            ("thrash_terry", "invited", "Your band t-shirts and concert memorabilia suit a ring of people who collect the past."),
+        ],
+    },
+    {
+        "name": "Road Trip Stargazers",
+        "description": "Long drives to dark places, with a telescope in the boot.",
+        "origin": "ai",
+        "members": [
+            ("marge_roadtrips", "accepted", "Your road trips and national parks lead to the darkest skies."),
+            ("starry_sue", "accepted", "Your stargazing and dark sky parks pair well with road trip planning."),
+            ("turbo_tony", "left", "Your road trips tag shares a highway with these travellers."),
+            ("mulder_wannabe", "invited", "Your UFO episode guides belong under the same night sky as these stargazers."),
+        ],
+    },
+    {
+        "name": "Pets and Test Tubes Society",
+        "description": "Careful hobbyists who keep creatures happy and measure everything twice.",
+        "origin": "ai",
+        "members": [
+            ("reef_ruth", "accepted", "Your tropical fish and water chemistry notes show the careful side of pet keeping."),
+            ("whiskers_wendy", "accepted", "Your cat photos and pet care pages share the pets tag with the aquarium keepers."),
+            ("toastmaster_ted", "declined", "Your cooking experiments are the same patient method applied to sandwiches."),
+        ],
+    },
+]
+
+# BOARD_POSTS: (ring name, username, message, hours_ago). Authors must be
+# accepted members of the ring.
+BOARD_POSTS = [
+    ("Tony's Turbo Garage and Neighbours", "turbo_tony", "Welcome to the ring! Blue Beast update soon. The turbo is bigger than the car.", 70),
+    ("Tony's Turbo Garage and Neighbours", "starry_sue", "Clear skies Saturday. Anyone driving past the dark sky park, wave at my telescope.", 40),
+    ("Tony's Turbo Garage and Neighbours", "marge_roadtrips", "Route 66 diary has a new page. Snacks recommended.", 12),
+    ("The Analog Afterlife", "rom_hoarder", "Found another box of 486 motherboards. Do not tell my family.", 30),
+    ("The Analog Afterlife", "pixel_pete", "Anyone know a good source for arcade joystick springs?", 20),
+    ("The Analog Afterlife", "dusty_dave", "Pete: try the pinball swap meet. Bring cash and a tall friend.", 6),
+    ("Basement Tapes Collective", "garage_gail", "New four-track demo is up. It sounds like a cassette in a washing machine, as intended.", 15),
+    ("Basement Tapes Collective", "thrash_terry", "Playing it loud right now. The neighbours have been informed.", 3),
+]
+# ------------------------------------------------------------ Webring input
+# EXTRA_HOMESTEADS: optional extra dataset ("Webring input"), seeded only when
+# asked for. Nine fictional Homesteads in three clusters of three. Each cluster
+# shares a specific theme that crosses Neighbourhood lines and deliberately
+# differs from the themes of the seeded rings. None of these sites belongs to
+# any webring or friendship: they exist so the real Ringmaster has genuinely
+# new communities to discover. Same entry format as HOMESTEADS (no bannerswap).
+#   Cluster A, "Make it, don't buy it" (metal fabrication and hand-built restoration):
+#     weld_wizard_wes (QuarterMile), casemod_carla (SiliconSwamp), valve_vera (DustyAttic)
+#   Cluster B, "Urban exploration and industrial history":
+#     lens_and_rust_lou (ScenicRoute), gasworks_gordon (DustyAttic), derelict_dee (ObscurityDept)
+#   Cluster C, "Elaborate late-night personal projects":
+#     cabinet_cass (PwnagePlaza), solder_sam (MoshPit), midnight_mabel (HungryHollow)
+EXTRA_HOMESTEADS = [
+    # ------------------------------------------------- Cluster A: fabrication
+    {
+        "username": "weld_wizard_wes",
+        "title": "Wes's Weld and Fabricate Shed",
+        "category": "QuarterMile",
+        "tags": ["metal fabrication", "welding", "hand-built restoration", "custom car parts", "scratch-built"],
+        "visitor_count": 264,
+        "content_md": """# WES'S WELD AND FABRICATE SHED
+If it is broken, I will weld it. If it does not exist, I will **make it**.
+## Current job: a 1968 coupe bumper
+The chrome shop wanted a fortune, so I am rolling a replacement bumper from
+flat steel in my shed. Fabrication tips so far:
+* Measure twice, tack once, curse often
+* A cheap English wheel is worth every penny
+* Hand-built beats bolt-on
+## Shed rules
+1. Goggles on
+2. Tea breaks are compulsory
+3. Never fabricate on an empty stomach
+[Metalworking forum](https://example.com/metal-forum)
+""",
+        "customisation": {
+            "background": "brushed-metal",
+            "font": "Impact",
+            "colours": {"background": "#333333", "text": "#eeeeee",
+                        "heading": "#ff6600", "link": "#66ccff", "visited": "#cc99ff"},
+            "banner": "warning-sign",
+            "divider": "stripes",
+            "decorations": ["fire"],
+            "badges": ["best-viewed-800x600", "made-for-the-www"],
+            "counter": "mechanical",
+            "marquee": "NEW BUMPER ROLLED THIS WEEKEND!!!",
+            "webring_panel": True,
+            "guestbook": True,
+        },
+        "updates": [
+            {"hours_ago": 24 * 15, "summary": "Opened the shed with a first look at fabricating a coupe bumper by hand."},
+            {"hours_ago": 24 * 3, "summary": "Added notes on rolling steel and welding a hand-built replacement part."},
+        ],
+    },
+    {
+        "username": "casemod_carla",
+        "title": "Carla's Custom Case Mods",
+        "category": "SiliconSwamp",
+        "tags": ["computer case modding", "metal fabrication", "scratch-built", "custom enclosures", "hand-built restoration"],
+        "visitor_count": 531,
+        "content_md": """# Carla's Custom Case Mods
+Welcome! I cut, bend and paint computer cases until they stop looking like
+beige boxes.
+## Project: the Copper Tower
+* Hand-bent copper tubing for the cooling loop
+* Side panel fabricated from sheet aluminium
+* Wiring tidied until it could be exhibited
+## Lessons learned
+**Fabrication is slow.** A good bend takes an afternoon. A bad bend takes the
+rest of the week. I restore old cases too: this month, a tired tower with a
+new hand-made front panel.
+""",
+        "customisation": {
+            "background": "circuit-board",
+            "font": "Trebuchet MS",
+            "colours": {"background": "#001a1a", "text": "#ccffee",
+                        "heading": "#33ffcc", "link": "#ffcc00", "visited": "#ff99cc"},
+            "banner": "none",
+            "divider": "metallic",
+            "decorations": ["rotating-computer"],
+            "badges": ["optimized-for-56k", "valid-html-4"],
+            "counter": "digital",
+            "marquee": "",
+            "webring_panel": True,
+            "guestbook": False,
+        },
+        "updates": [
+            {"hours_ago": 24 * 22, "summary": "Started the Copper Tower case mod with hand-bent cooling tubing."},
+            {"hours_ago": 24 * 6, "summary": "Fabricated a new aluminium side panel and restored an old tower case."},
+        ],
+    },
+    {
+        "username": "valve_vera",
+        "title": "Vera's Valve Radio Restoration Bench",
+        "category": "DustyAttic",
+        "tags": ["vintage radio restoration", "hand-built restoration", "metal fabrication", "scratch-built", "valves"],
+        "visitor_count": 189,
+        "content_md": """# Vera's Valve Radio Restoration Bench
+Every radio on this page was dead when it arrived. Now they hum.
+## On the bench
+* A 1950s wooden set with a cracked dial
+* A cabinet I am **re-veneering by hand**
+* One chassis where I fabricated a missing bracket from brass strip
+## Method
+Clean, test, replace the capacitors, then listen. I make parts when none can be
+found, because waiting for a catalogue is not restoring.
+*Please do not touch the high voltage bits.*
+""",
+        "customisation": {
+            "background": "marble",
+            "font": "Georgia",
+            "colours": {"background": "#f5efe0", "text": "#2b1d0e",
+                        "heading": "#7a3e00", "link": "#0000ee", "visited": "#551a8b"},
+            "banner": "none",
+            "divider": "bevel",
+            "decorations": [],
+            "badges": ["made-for-the-www"],
+            "counter": "digital",
+            "marquee": "",
+            "webring_panel": True,
+            "guestbook": True,
+        },
+        "updates": [
+            {"hours_ago": 24 * 28, "summary": "Opened the bench with a cracked-dial wooden radio."},
+            {"hours_ago": 24 * 10, "summary": "Added a section on fabricating a brass bracket and hand-veneering a cabinet."},
+        ],
+    },
+    # ------------------------------------------- Cluster B: industrial history
+    {
+        "username": "lens_and_rust_lou",
+        "title": "Lou's Lens and Rust: Urban Exploration Photography",
+        "category": "ScenicRoute",
+        "tags": ["urban exploration", "industrial history", "abandoned buildings", "photography", "derelict places"],
+        "visitor_count": 702,
+        "content_md": """# Lou's Lens and Rust
+I photograph the places the guidebooks skip: mills, pump houses and empty
+factories.
+## Latest trip: the old cotton mill
+Peeling paint, enormous iron beams, and a lot of pigeons. Photographs are on
+the way once I scan the film.
+## Explorer's code
+1. Take only photographs
+2. Leave only footprints
+3. Tell someone where you are going
+Always ask permission and never enter anywhere unsafe. History deserves a
+careful visitor.
+""",
+        "customisation": {
+            "background": "brick",
+            "font": "Verdana",
+            "colours": {"background": "#2a1f1a", "text": "#e6d8c8",
+                        "heading": "#ffb066", "link": "#99ddff", "visited": "#cc99ff"},
+            "banner": "cones",
+            "divider": "stripes",
+            "decorations": [],
+            "badges": ["best-viewed-in-a-web-browser"],
+            "counter": "mechanical",
+            "marquee": "",
+            "webring_panel": True,
+            "guestbook": True,
+        },
+        "updates": [
+            {"hours_ago": 24 * 30, "summary": "Opened the site with photographs of an empty pump house."},
+            {"hours_ago": 24 * 4, "summary": "Added a cotton mill urban exploration report on abandoned industrial history."},
+        ],
+    },
+    {
+        "username": "gasworks_gordon",
+        "title": "Gordon's Gasworks and Gadgets Archive",
+        "category": "DustyAttic",
+        "tags": ["industrial history", "factory memorabilia", "urban exploration", "abandoned buildings", "collecting"],
+        "visitor_count": 418,
+        "content_md": """# Gordon's Gasworks and Gadgets Archive
+I collect small pieces of industrial history: foundry badges, factory time
+cards, and a gas meter I am unreasonably proud of.
+## Recently rescued
+* Brass plate from a demolished ironworks
+* Tin lunch box, 1950s, local mill
+* A map of the old canal wharves
+## Field trips
+I walk the sites of closed factories and record what is left. See the
+**Timeline** page for a year-by-year list of the works that vanished.
+""",
+        "customisation": {
+            "background": "checkerboard",
+            "font": "Times New Roman",
+            "colours": {"background": "#e8e0c8", "text": "#222222",
+                        "heading": "#663300", "link": "#0000ee", "visited": "#551a8b"},
+            "banner": "none",
+            "divider": "bevel",
+            "decorations": ["spinning-globe"],
+            "badges": ["valid-html-4", "best-viewed-800x600"],
+            "counter": "digital",
+            "marquee": "Closed factories remembered, one brass plate at a time.",
+            "webring_panel": True,
+            "guestbook": False,
+        },
+        "updates": [
+            {"hours_ago": 24 * 40, "summary": "Opened the archive with a brass plate from a demolished ironworks."},
+            {"hours_ago": 24 * 7, "summary": "Added an industrial history timeline and a field trip to closed factories."},
+        ],
+    },
+    {
+        "username": "derelict_dee",
+        "title": "~*~ DEE'S DERELICT DREAMS ~*~",
+        "category": "ObscurityDept",
+        "tags": ["abandoned places", "urban exploration", "industrial history", "off-road trails", "derelict places"],
+        "visitor_count": 96,
+        "content_md": """# ~*~ DEE'S DERELICT DREAMS ~*~
+## **ABANDONED PLACES!!!** *OLD FACTORIES!!!* __ROTTING RAILWAYS!!!__
+Hi!!! I explore anywhere that has been left behind. I walk, I scramble, and
+sometimes I take the old quarry track in my battered jeep.
+### TOP FINDS
+* A silent **railway sidings** full of wild flowers
+* A **quarry crane** from 1937
+* A disused brickworks (industrial history!!!)
+### RULES!!!
+Stay safe, stay legal, wear boots. *The past is WAITING.*
+""",
+        "customisation": {
+            "background": "flames",
+            "font": "Comic Sans MS",
+            "colours": {"background": "#000000", "text": "#ffff00",
+                        "heading": "#ff00ff", "link": "#00ffff", "visited": "#ff9900"},
+            "banner": "flashing-notice",
+            "divider": "rainbow",
+            "decorations": ["flying-saucer", "sparkling-stars", "animated-arrow", "spinning-question-mark"],
+            "badges": ["permanently-under-construction", "y2k-compliant", "artificially-intelligent"],
+            "counter": "mechanical",
+            "marquee": "ABANDONED PLACES!!! INDUSTRIAL RUINS!!! EXPLORE SAFELY!!!",
+            "webring_panel": True,
+            "guestbook": True,
+        },
+        "updates": [
+            {"hours_ago": 24 * 12, "summary": "Opened the site with an abandoned railway sidings expedition."},
+            {"hours_ago": 24 * 2, "summary": "Added a quarry crane and a disused brickworks to the urban exploration finds."},
+        ],
+    },
+    # ---------------------------------- Cluster C: late-night personal projects
+    {
+        "username": "cabinet_cass",
+        "title": "Cass's 3am Arcade Cabinet Build",
+        "category": "PwnagePlaza",
+        "tags": ["late-night projects", "arcade cabinet building", "obsessive prototyping", "woodworking", "scratch-built"],
+        "visitor_count": 377,
+        "content_md": """# Cass's 3am Arcade Cabinet Build
+I am building an arcade cabinet from sheets of plywood. It is **far** too big
+for the spare room and I regret nothing.
+## Build log (entries written after midnight)
+* Night 4: cut the side panels, then recut them
+* Night 9: the joystick wiring made sense for ten minutes
+* Night 13: painted the marquee at 2am. The paint is still wet
+## Why 3am?
+Day job. Night project. The cabinet is a very specific kind of obsession.
+""",
+        "customisation": {
+            "background": "neon-geometry",
+            "font": "Courier New",
+            "colours": {"background": "#0a0020", "text": "#33ff99",
+                        "heading": "#ff3399", "link": "#ffff33", "visited": "#cc99ff"},
+            "banner": "permanent",
+            "divider": "stars",
+            "decorations": ["sparkling-stars", "spinning-cd"],
+            "badges": ["best-viewed-800x600", "permanently-under-construction"],
+            "counter": "digital",
+            "marquee": "NIGHT 14: THE JOYSTICK WORKS (MOSTLY)",
+            "webring_panel": True,
+            "guestbook": True,
+        },
+        "updates": [
+            {"hours_ago": 24 * 18, "summary": "Started the arcade cabinet build with a plywood cutting log."},
+            {"hours_ago": 24 * 2, "summary": "Added late-night entries about wiring the joystick and painting the marquee."},
+        ],
+    },
+    {
+        "username": "solder_sam",
+        "title": "Sam's Synth Shack",
+        "category": "MoshPit",
+        "tags": ["late-night projects", "synthesiser building", "obsessive prototyping", "electronics", "scratch-built"],
+        "visitor_count": 245,
+        "content_md": """# Sam's Synth Shack
+I build synthesisers on the kitchen table after everyone has gone to bed.
+## The Monolith (work in progress)
+* Three oscillators, one of which behaves
+* A filter board redone **four times**
+* A wooden case I made out of an old wardrobe door
+## Notes from 2am
+Soldering at night is peaceful. Debugging at night is not. If it makes a
+noise, it counts as music.
+""",
+        "customisation": {
+            "background": "starfield",
+            "font": "Verdana",
+            "colours": {"background": "#000000", "text": "#ffffff",
+                        "heading": "#ffff00", "link": "#66ccff", "visited": "#cc99ff"},
+            "banner": "workers",
+            "divider": "stars",
+            "decorations": ["spinning-cd"],
+            "badges": ["made-for-the-www"],
+            "counter": "digital",
+            "marquee": "",
+            "webring_panel": True,
+            "guestbook": False,
+        },
+        "updates": [
+            {"hours_ago": 24 * 25, "summary": "Opened the shack with the first oscillator for a synthesiser build."},
+            {"hours_ago": 24 * 5, "summary": "Added late-night notes on rebuilding the filter board four times."},
+        ],
+    },
+    {
+        "username": "midnight_mabel",
+        "title": "Mabel's Midnight Kitchen Experiments",
+        "category": "HungryHollow",
+        "tags": ["late-night projects", "experimental cooking", "obsessive prototyping", "fermentation", "recipes"],
+        "visitor_count": 158,
+        "content_md": """# Mabel's Midnight Kitchen Experiments
+Recipes tested between 11pm and 3am, when the kitchen belongs to me.
+## Current obsession: the 72-hour loaf
+* Day 1: mix, wait, panic
+* Day 2: fold, wait, check the clock
+* Day 3: bake at midnight, eat at once
+## Rules
+1. Write everything down
+2. Change one thing at a time (I never do)
+3. Share the failures too
+Some of these dishes were **not** a success. All of them were a project.
+""",
+        "customisation": {
+            "background": "clouds",
+            "font": "Comic Sans MS",
+            "colours": {"background": "#fff0f5", "text": "#4a1a33",
+                        "heading": "#cc0066", "link": "#0000cc", "visited": "#660066"},
+            "banner": "none",
+            "divider": "rainbow",
+            "decorations": ["animated-envelope"],
+            "badges": ["ai-ready"],
+            "counter": "mechanical",
+            "marquee": "",
+            "webring_panel": True,
+            "guestbook": True,
+        },
+        "updates": [
+            {"hours_ago": 24 * 14, "summary": "Opened the kitchen with a first late-night fermentation experiment."},
+            {"hours_ago": 24 * 1, "summary": "Added the 72-hour loaf, a long late-night cooking project."},
+        ],
+    },
+]

@@ -3,15 +3,13 @@
 ``/neighbours/request/<site_number>`` takes the public site number of the
 target Homestead. The other actions take the friendship id. All actions are
 POST (CSRF protected by the app-wide CSRFProtect) and require login. The
-Webring routes (``/neighbours/ring/<site_number>/previous|next|random``) are
-public GET redirects to the target member's canonical URL.
+old ``/neighbours/ring/<site_number>/previous|next|random`` links redirect to
+the Homestead's page; Webring navigation lives in ``routes/rings.py``.
 """
 from flask import Blueprint, abort, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
-from ..extensions import db
-from ..models import Website
-from ..services import friendships, webrings
+from ..services import friendships
 from ..services.friendships import FriendshipError
 from .websites import canonical_segment
 
@@ -43,36 +41,15 @@ def _act(action, success_message, friendship_id):
     return _back()
 
 
-def _ring_redirect(site_number, pick):
-    """Redirect to the ring member chosen by pick(ring, current_id); 404 if no ring."""
+@bp.route("/ring/<int:site_number>/<any(previous, next, random):action>")
+def legacy_ring(site_number, action):
+    """Old friendship-ring links now lead to the Homestead's own page."""
     site = friendships.find_website_by_site_number(site_number)
     if site is None or not site.is_published:
         abort(404)
-    ring = webrings.ring_for_website(site.id)
-    if not webrings.has_ring(ring):
-        abort(404)
-    target_id = pick(ring, site.id)
-    target = db.session.get(Website, target_id) if target_id is not None else None
-    if target is None:
-        abort(404)
     return redirect(url_for(
-        "websites.view", neighbourhood=canonical_segment(target), site_number=target.site_number,
+        "websites.view", neighbourhood=canonical_segment(site), site_number=site.site_number,
     ))
-
-
-@bp.route("/ring/<int:site_number>/previous")
-def ring_previous(site_number):
-    return _ring_redirect(site_number, lambda ring, me: webrings.prev_next(ring, me)[0])
-
-
-@bp.route("/ring/<int:site_number>/next")
-def ring_next(site_number):
-    return _ring_redirect(site_number, lambda ring, me: webrings.prev_next(ring, me)[1])
-
-
-@bp.route("/ring/<int:site_number>/random")
-def ring_random(site_number):
-    return _ring_redirect(site_number, webrings.random_member)
 
 
 @bp.route("/")

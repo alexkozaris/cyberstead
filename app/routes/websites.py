@@ -109,16 +109,8 @@ def view(neighbourhood, site_number):
         db.session.refresh(site)
         visitor_count = site.visitor_count
 
-    ring = None
-    if theme.get("webring_panel") and site.is_published:
-        members = webrings.ring_for_website(site.id)
-        if webrings.has_ring(members):
-            ring = {
-                "count": webrings.member_count(members),
-                "previous_url": url_for("connections.ring_previous", site_number=site.site_number),
-                "next_url": url_for("connections.ring_next", site_number=site.site_number),
-                "random_url": url_for("connections.ring_random", site_number=site.site_number),
-            }
+    ring_context = request.args.get("ring", type=int)  # None when missing or malformed
+    rings = webrings.widgets_for(site, ring_context) if site.is_published else []
 
     # Offer "Request to be Neighbours" to logged-in visitors with a Homestead
     # who are not the owner and have no existing request or friendship.
@@ -153,7 +145,7 @@ def view(neighbourhood, site_number):
         theme=theme,
         font_css=customisation.font_stack(theme["font"]),
         visitor_count=visitor_count,
-        ring=ring,
+        rings=rings,
         can_request=can_request,
     )
 

@@ -83,10 +83,11 @@ def create_app(config=None):
     with app.app_context():
         db.create_all()
     # Blueprints are registered here as the route modules are added.
-    from .routes import auth, connections, editor, portal, websites
+    from .routes import auth, connections, editor, portal, rings, websites
     app.register_blueprint(auth.bp)
     app.register_blueprint(connections.bp)
     app.register_blueprint(portal.bp)
+    app.register_blueprint(rings.bp)
     app.register_blueprint(editor.bp)
     app.register_blueprint(websites.bp)
 

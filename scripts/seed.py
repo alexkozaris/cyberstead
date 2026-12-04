@@ -1,10 +1,11 @@
 """Populate an empty Cyberstead database with fictional demo data.
 
-Usage: python scripts/seed.py
+Usage: python scripts/seed.py [--with-webring-input]
 
 Never calls Amazon Bedrock: category, tags and activity summaries come from
 scripts/demo_data.py.
 """
+import argparse
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -20,12 +21,21 @@ from app.models import (  # noqa: E402
     FRIENDSHIP_ACCEPTED,
     FRIENDSHIP_PENDING,
     Activity,
+    MEMBERSHIP_ACCEPTED,
+    MEMBERSHIP_DECLINED,
+    MEMBERSHIP_INVITED,
+    MEMBERSHIP_LEFT,
+    WEBRING_AI,
+    WEBRING_MANUAL,
     Friendship,
     User,
+    Webring,
+    WebringMembership,
+    WebringPost,
     Website,
     generate_site_number,
 )
-from app.services import bannerswap  # noqa: E402
+from app.services import bannerswap, webrings  # noqa: E402
 from scripts import demo_data  # noqa: E402
 
 
@@ -78,9 +88,76 @@ def _bannerswap_fields(entry):
     }
 
 
-def seed(app):
+_MEMBERSHIP_STATUSES = (
+    MEMBERSHIP_ACCEPTED, MEMBERSHIP_INVITED, MEMBERSHIP_DECLINED, MEMBERSHIP_LEFT,
+)
+
+
+def _site(sites, username, context):
+    if username not in sites:
+        raise SeedError(f"Unknown username {username!r} in {context}.")
+    return sites[username]
+
+
+def _clean(raw, min_len, max_len, context, multiline=False):
+    text, error = webrings.clean_text(raw, min_len, max_len, multiline=multiline)
+    if error:
+        raise SeedError(f"Invalid {context}: {error}")
+    return text
+
+
+def _add_webring(sites, entry, now):
+    name = _clean(entry["name"], webrings.NAME_MIN, webrings.NAME_MAX, f"webring name {entry['name']!r}")
+    description = _clean(entry["description"], webrings.DESCRIPTION_MIN,
+                         webrings.DESCRIPTION_MAX, f"description of {name!r}")
+    origin = entry["origin"]
+    if origin not in (WEBRING_MANUAL, WEBRING_AI):
+        raise SeedError(f"Invalid origin {origin!r} for {name!r}.")
+    creator = None
+    if origin == WEBRING_MANUAL:
+        creator = _site(sites, entry["creator"], f"creator of {name!r}")
+    ring = Webring(name=name, description=description, origin=origin,
+                   creator_id=creator.id if creator else None, created_at=now)
+    for username, status, explanation in entry["members"]:
+        site = _site(sites, username, f"members of {name!r}")
+        if status not in _MEMBERSHIP_STATUSES:
+            raise SeedError(f"Invalid status {status!r} for {username} in {name!r}.")
+        if explanation is not None:
+            explanation = _clean(explanation, webrings.NOTE_MIN, webrings.NOTE_MAX,
+                                 f"explanation for {username} in {name!r}")
+        ring.memberships.append(WebringMembership(
+            website_id=site.id, status=status, explanation=explanation, invited_at=now,
+            responded_at=None if status == MEMBERSHIP_INVITED else now,
+        ))
+    db.session.add(ring)
+    db.session.flush()
+
+
+def _seed_webrings(sites, now):
+    """Convert the friendship rings, then add the demo webrings and board posts."""
+    webrings.convert_friendship_rings()
+    for entry in demo_data.WEBRINGS:
+        _add_webring(sites, entry, now)
+    by_name = {ring.name: ring for ring in Webring.query.all()}
+    for ring_name, username, body, hours_ago in demo_data.BOARD_POSTS:
+        ring = by_name.get(ring_name)
+        if ring is None:
+            raise SeedError(f"Unknown webring {ring_name!r} in BOARD_POSTS.")
+        site = _site(sites, username, f"BOARD_POSTS for {ring_name!r}")
+        if not webrings.is_accepted_member(ring.id, site.id):
+            raise SeedError(f"{username} is not an accepted member of {ring_name!r}.")
+        text = _clean(body, webrings.POST_MIN, webrings.POST_MAX,
+                      f"board post by {username}", multiline=True)
+        db.session.add(WebringPost(
+            webring_id=ring.id, website_id=site.id, body=text,
+            created_at=now - timedelta(hours=hours_ago),
+        ))
+
+
+def seed(app, with_webring_input=False):
     """Insert the demo dataset. Refuses to run if any users already exist.
 
+    With with_webring_input, also seeds EXTRA_HOMESTEADS (in no friendship or webring).
     Returns a dict of counts. Everything is committed in one transaction.
     """
     with app.app_context():
@@ -93,7 +170,10 @@ def seed(app):
         activity_count = 0
 
         try:
-            for entry in demo_data.HOMESTEADS:
+            entries = list(demo_data.HOMESTEADS)
+            if with_webring_input:
+                entries += demo_data.EXTRA_HOMESTEADS
+            for entry in entries:
                 user = User(username=entry["username"], password_hash=password_hash)
                 db.session.add(user)
                 db.session.flush()
@@ -139,6 +219,8 @@ def seed(app):
                 _add_friendship(sites, requester, addressee, FRIENDSHIP_PENDING, now)
 
             db.session.commit()
+            _seed_webrings(sites, now)
+            db.session.commit()
         except Exception:
             db.session.rollback()
             raise
@@ -149,6 +231,8 @@ def seed(app):
             "activities": activity_count,
             "accepted": len(demo_data.ACCEPTED_FRIENDSHIPS),
             "pending": len(demo_data.PENDING_REQUESTS),
+            "webrings": Webring.query.count(),
+            "board_posts": WebringPost.query.count(),
         }
 
 

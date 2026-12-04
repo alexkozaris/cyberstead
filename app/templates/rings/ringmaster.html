@@ -1,0 +1,75 @@
+{% extends "portal/base.html" %}
+{% block title %}The Ringmaster - Cyberstead{% endblock %}
+{% macro action(membership, name, label) %}
+<form class="inline-form" method="post" action="{{ url_for('rings.respond', membership_id=membership.id, action=name) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="bevel-button">{{ label }}</button>
+</form>
+{%- endmacro %}
+{% block content %}
+<section class="panel">
+  <h1 class="panel-title">The Ringmaster</h1>
+  <p><em>Finding your people somewhere in cyberspace.</em></p>
+  <p class="small"><a href="{{ url_for('rings.directory') }}">Browse all Webrings</a></p>
+</section>
+<section class="panel" id="invitations">
+  <h2 class="panel-title">Invitations ({{ invitations|length }})</h2>
+  {% if not website.is_published %}<p class="announce">Publish your Homestead before accepting an invitation.</p>{% endif %}
+  {% for inv in invitations %}
+  <div class="ring-entry">
+    <p><strong><a href="{{ url_for('rings.detail', ring_id=inv.webring.id) }}">{{ inv.webring.name }}</a></strong>
+      {% if inv.webring.origin == 'ai' %}<span class="ring-badge">Discovered by AI</span>{% endif %}</p>
+    <p>{{ inv.webring.description }}</p>
+    {% if inv.membership.explanation %}<p><em>Why you: {{ inv.membership.explanation }}</em></p>{% endif %}
+    {% if inv.preview %}
+    <p class="small">Other members:
+      {% for s in inv.preview %}<a href="{{ url_for('websites.view', neighbourhood=s.category if s.category in neighbourhood_keys else fallback_neighbourhood, site_number=s.site_number) }}">{{ s.published_title or 'Untitled Homestead' }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    <p>{{ action(inv.membership, 'accept', 'Accept') }} {{ action(inv.membership, 'decline', 'Decline') }}</p>
+  </div>
+  {% else %}
+  <p>No invitations at the moment.</p>
+  {% endfor %}
+</section>
+<section class="panel" id="memberships">
+  <h2 class="panel-title">Your Webrings ({{ memberships|length }})</h2>
+  {% for m in memberships %}
+  <div class="ring-entry">
+    <p><strong><a href="{{ url_for('rings.detail', ring_id=m.webring.id) }}">{{ m.webring.name }}</a></strong>
+      <span class="count">({{ m.active_count }} active)</span>
+      {% if m.webring.origin == 'ai' %}<span class="ring-badge">Discovered by AI</span>{% endif %}</p>
+    <p><a href="{{ url_for('rings.board_page', ring_id=m.webring.id) }}">Message Board</a> {{ action(m.membership, 'leave', 'Leave') }}</p>
+  </div>
+  {% else %}
+  <p>You are not in a Webring yet.</p>
+  {% endfor %}
+</section>
+<section class="panel" id="start">
+  <h2 class="panel-title">Start a Webring</h2>
+  <form method="post" class="form-grid" action="{{ url_for('rings.create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="ring-name">Name</label>
+    <input type="text" id="ring-name" name="name" maxlength="60" required>
+    <label for="ring-description">Description</label>
+    <textarea id="ring-description" name="description" rows="3" maxlength="300" required></textarea>
+    <div class="form-actions"><button type="submit" class="bevel-button">Create Webring</button></div>
+  </form>
+</section>
+{% if created %}
+<section class="panel" id="invite">
+  <h2 class="panel-title">Invite a Homestead</h2>
+  <p class="small">Enter the Homestead number (as in "Homestead #1234" in a page footer).</p>
+  {% for ring in created %}
+  <form method="post" class="form-grid" action="{{ url_for('rings.invite', ring_id=ring.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="invite-number-{{ ring.id }}">{{ ring.name }}: Homestead number</label>
+    <input type="text" id="invite-number-{{ ring.id }}" name="site_number" inputmode="numeric" maxlength="4" required>
+    <label for="invite-note-{{ ring.id }}">Note (optional)</label>
+    <input type="text" id="invite-note-{{ ring.id }}" name="note" maxlength="300">
+    <div class="form-actions"><button type="submit" class="bevel-button">Send Invitation</button></div>
+  </form>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -175,6 +175,81 @@ class GuestbookEntry(db.Model):
     author = db.relationship("User")
 
 
+WEBRING_MANUAL = "manual"
+WEBRING_AI = "ai"
+MEMBERSHIP_INVITED = "invited"
+MEMBERSHIP_ACCEPTED = "accepted"
+MEMBERSHIP_DECLINED = "declined"
+MEMBERSHIP_LEFT = "left"
+class Webring(db.Model):
+    """A stored webring. Public state (active or not) is derived from its memberships."""
+    __tablename__ = "webring"
+    __table_args__ = (
+        CheckConstraint("origin IN ('manual', 'ai')", name="ck_webring_origin"),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(60), nullable=False)
+    description = db.Column(db.String(300), nullable=False)
+    origin = db.Column(db.String(10), nullable=False)
+    creator_id = db.Column(
+        db.Integer, db.ForeignKey("website.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    created_at = db.Column(UTCDateTime, nullable=False, default=utcnow)
+    creator = db.relationship("Website", foreign_keys=[creator_id])
+    memberships = db.relationship(
+        "WebringMembership", back_populates="webring",
+        cascade="all, delete-orphan", passive_deletes=True,
+        order_by="WebringMembership.website_id",
+    )
+    posts = db.relationship(
+        "WebringPost", back_populates="webring",
+        cascade="all, delete-orphan", passive_deletes=True,
+    )
+class WebringMembership(db.Model):
+    __tablename__ = "webring_membership"
+    __table_args__ = (
+        UniqueConstraint("webring_id", "website_id", name="uq_webring_membership_pair"),
+        CheckConstraint(
+            "status IN ('invited', 'accepted', 'declined', 'left')",
+            name="ck_webring_membership_status",
+        ),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    webring_id = db.Column(
+        db.Integer, db.ForeignKey("webring.id", ondelete="CASCADE"), nullable=False
+    )
+    website_id = db.Column(
+        db.Integer, db.ForeignKey("website.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    status = db.Column(db.String(10), nullable=False)
+    explanation = db.Column(db.String(300), nullable=True)
+    invited_at = db.Column(UTCDateTime, nullable=False, default=utcnow)
+    responded_at = db.Column(UTCDateTime, nullable=True)
+    webring = db.relationship("Webring", back_populates="memberships")
+    website = db.relationship(
+        "Website",
+        backref=db.backref("webring_memberships", cascade="all, delete-orphan",
+                           passive_deletes=True),
+    )
+class WebringPost(db.Model):
+    """One plain-text message on a webring's members-only board."""
+    __tablename__ = "webring_post"
+    __table_args__ = (db.Index("ix_webring_post_ring_created", "webring_id", "created_at"),)
+    id = db.Column(db.Integer, primary_key=True)
+    webring_id = db.Column(
+        db.Integer, db.ForeignKey("webring.id", ondelete="CASCADE"), nullable=False
+    )
+    website_id = db.Column(
+        db.Integer, db.ForeignKey("website.id", ondelete="CASCADE"), nullable=False
+    )
+    body = db.Column(db.String(500), nullable=False)
+    created_at = db.Column(UTCDateTime, nullable=False, default=utcnow)
+    webring = db.relationship("Webring", back_populates="posts")
+    website = db.relationship(
+        "Website",
+        backref=db.backref("webring_posts", cascade="all, delete-orphan",
+                           passive_deletes=True),
+    )
 SITE_NUMBER_MIN = 1000
 SITE_NUMBER_MAX = 9999
 SITE_NUMBER_MAX_ATTEMPTS = 50

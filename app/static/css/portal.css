@@ -138,3 +138,17 @@ body.portal {
 @media (prefers-reduced-motion: reduce) {
   .portal * { animation: none !important; transition: none !important; }
 }
+/* Webrings and The Ringmaster: plain panels, same directory look. */
+.ring-entry { border-top: 1px dotted #999999; padding: 2px 0; }
+.ring-entry:first-of-type { border-top: 0; }
+.ring-badge {
+  display: inline-block; padding: 0 4px; font: bold 10px Verdana, Arial, sans-serif;
+  background: #003300; color: #00ff00; border: 2px outset #66cc66; vertical-align: middle;
+}
+.portal a.ring-link-button, .portal a.ring-link-button:visited { display: inline-block; text-decoration: none; color: #000000; padding: 2px 8px; }
+.board-post { border-top: 1px dashed #808080; padding: 4px 0; }
+.board-meta { margin: 0 8px 2px; }
+.board-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.portal textarea { font: 13px Verdana, Arial, sans-serif; border: 2px inset #999999; border-radius: 0; padding: 2px; width: 100%; box-sizing: border-box; }
+.status-table caption { text-align: left; }
+@media (max-width: 600px) { .status-table { display: block; overflow-x: auto; } }

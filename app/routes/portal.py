@@ -25,21 +25,6 @@ def _published_in(key):
     return [s for s in sites if (s.category if s.category in NEIGHBOURHOOD_KEYS else FALLBACK) == key]
 
 
-def _webring_count():
-    """Number of webrings: connected components with at least two members."""
-    graph = webrings.load_graph()
-    seen = set()
-    total = 0
-    for site_id in sorted(graph):
-        if site_id in seen:
-            continue
-        ring = webrings.ring_for(site_id, graph)
-        seen.update(ring)
-        if webrings.has_ring(ring):
-            total += 1
-    return total
-
-
 @bp.route("/")
 def index():
     rows = (
@@ -55,7 +40,7 @@ def index():
     stats = {
         "homesteads": Website.query.filter_by(is_published=True).count(),
         "webmasters": User.query.count(),
-        "webrings": _webring_count(),
+        "webrings": webrings.count_active(),
     }
     recent = (
         Activity.query.join(Website)

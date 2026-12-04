@@ -1,5 +1,5 @@
 /* Retro homestead components (task 6.2): banner, counter, badges, dividers,
-   marquee, decorations. Webring panel styles arrive with task 10.3.
+   marquee, decorations. Webring widget styles are further down.
    Loaded only by homestead/base_homestead.html. Pure CSS: no images, no JS.
    Animations are slow (no flashing faster than 1 Hz) and disabled entirely
    under prefers-reduced-motion at the bottom of this file. */
@@ -307,8 +307,9 @@
   .visitor-digit { padding: 2px 3px; font-size: 20px; }
 }
 
-/* ---------- Webring panel + neighbour request (fixed colours, theme-proof) ---------- */
-.webring-panel {
+/* ---------- Webring widgets + neighbour request (fixed colours, theme-proof) ---------- */
+.webring-section { margin: 8px auto; }
+.webring-widget {
   box-sizing: border-box;
   margin: 8px auto;
   padding: 6px 10px;
@@ -319,12 +320,27 @@
   text-align: center;
   text-shadow: none;
 }
-.webring-panel p { margin: 3px 0; color: #ffffff; }
-.webring-heading { color: #ffff00 !important; text-transform: uppercase; letter-spacing: 1px; }
-.webring-panel a:link, .webring-panel a:visited { color: #66ccff; text-decoration: underline; }
-.webring-panel a:hover, .webring-panel a:focus { color: #ffff00; }
-.webring-count { font-weight: normal; font-size: 12px; }
-
+.webring-widget p { margin: 3px 0; color: #ffffff; }
+.webring-heading { color: #ffff00 !important; text-transform: uppercase; letter-spacing: 1px; overflow-wrap: anywhere; }
+.webring-description { font-weight: normal; font-size: 12px; overflow-wrap: anywhere; }
+.webring-widget a:link, .webring-widget a:visited { color: #66ccff; text-decoration: underline; }
+.webring-widget a:hover, .webring-widget a:focus { color: #ffff00; }
+.webring-count, .webring-origin { font-weight: normal; font-size: 12px; }
+/* Highlighted: the ring the visitor arrived from. Dashed border that marches. */
+.webring-highlight {
+  border: 3px dashed #ffff00;
+  background: linear-gradient(90deg, #ffff00 50%, transparent 50%) 0 0 / 16px 3px repeat-x,
+              #000066;
+  animation: webring-march 1.2s linear infinite;
+}
+@keyframes webring-march { to { background-position: 16px 0; } }
+/* Original pixel-style badge, drawn in CSS (static). */
+.webring-ai-badge {
+  display: inline-block; box-sizing: border-box; width: 88px; height: 31px; padding: 2px;
+  font: bold 9px/12px Verdana, Arial, sans-serif; text-transform: uppercase;
+  background: #003300; color: #00ff00 !important; border: 2px outset #66cc66;
+  vertical-align: middle; text-align: center; letter-spacing: 0;
+}
 .neighbour-request { margin: 8px auto; text-align: center; }
 .neighbour-request-button {
   padding: 3px 10px;
@@ -392,7 +408,7 @@
   outline: 2px dashed currentColor;
   outline-offset: 2px;
 }
-.webring-panel a:focus,
+.webring-widget a:focus,
 .cyberstead-footer a:focus,
 .guestbook a:focus,
 .guestbook-button:focus,
@@ -401,7 +417,7 @@
   outline: 2px solid #ff6600;
   outline-offset: 2px;
 }
-.webring-panel a:focus { outline-color: #ffff00; }
+.webring-widget a:focus { outline-color: #ffff00; }
 /* ---------- BannerSwap (468x60 banner exchange) ----------
    Colours, font and background come ONLY from --bs-bg / --bs-text / --bs-font
    set inline on the banner from the advertised site's own config. Nothing
@@ -576,4 +592,8 @@
     text-align: center;
     animation: none !important;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .webring-highlight { animation: none; background: #000066; }
 }

@@ -67,7 +67,7 @@
       <ul class="plain">
         <li>Homesteads: <strong>{{ stats.homesteads }}</strong></li>
         <li>Webmasters: <strong>{{ stats.webmasters }}</strong></li>
-        <li>Webrings: <strong>{{ stats.webrings }}</strong></li>
+        <li><a href="{{ url_for('rings.directory') }}">Webrings</a>: <strong>{{ stats.webrings }}</strong></li>
       </ul>
     </section>
 
@@ -77,7 +77,7 @@
     <section class="panel" id="banner-exchange" aria-labelledby="banner-exchange-title">
       <h2 class="panel-title" id="banner-exchange-title">Cyberstead Banner Exchange</h2>
       <ul class="plain banner-exchange">
-        <li><a class="promo-banner promo-banner-ring" href="{{ url_for('auth.register') if not current_user.is_authenticated else url_for('connections.index') }}"><span class="promo-banner-big">JOIN A WEBRING!</span><span class="promo-banner-small">Befriend your Neighbours today</span></a></li>
+        <li><a class="promo-banner promo-banner-ring" href="{{ url_for('auth.register') if not current_user.is_authenticated else url_for('rings.ringmaster') }}"><span class="promo-banner-big">JOIN A WEBRING!</span><span class="promo-banner-small">Meet The Ringmaster today</span></a></li>
         <li><a class="promo-banner promo-banner-watch" href="{{ url_for('portal.index') }}#neighbourhood-watch"><span class="promo-banner-big">NEIGHBOURHOOD WATCH</span><span class="promo-banner-small">Sites you might like</span></a></li>
         <li><a class="promo-banner promo-banner-new" href="{{ url_for('portal.whats_new') }}"><span class="promo-banner-big">WHAT'S NEW?</span><span class="promo-banner-small">Fresh pages, hot off the server</span></a></li>
         <li><a class="promo-banner promo-banner-web" href="{{ url_for('auth.register') if not current_user.is_authenticated else url_for('editor.edit' if current_user.website else 'editor.claim') }}"><span class="promo-banner-big">FREE HOMESTEADS</span><span class="promo-banner-small">Claim yours, no HTML needed</span></a></li>

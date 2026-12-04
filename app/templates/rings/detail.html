@@ -1,0 +1,18 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ webring.name }} - Cyberstead{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1 class="panel-title">{{ webring.name }}</h1>
+  <p>{{ webring.description }}</p>
+  <p class="small">
+    {{ count }} Homestead{{ '' if count == 1 else 's' }} in this ring |
+    {% if webring.origin == 'ai' %}<span class="ring-badge">Discovered by AI</span> Found by The Ringmaster{% else %}Started by a Webmaster{% endif %}
+    | <a href="{{ url_for('rings.directory') }}">All Webrings</a>
+  </p>
+  {% if is_member %}<p><a class="bevel-button ring-link-button" href="{{ url_for('rings.board_page', ring_id=webring.id) }}">Message Board</a></p>{% endif %}
+</section>
+<section class="panel">
+  <h2 class="panel-title">Members</h2>
+  {% include "portal/_homestead_list.html" %}
+</section>
+{% endblock %}

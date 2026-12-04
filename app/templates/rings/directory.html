@@ -1,0 +1,26 @@
+{% extends "portal/base.html" %}
+{% block title %}Webrings - Cyberstead{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1 class="panel-title">Webrings Directory</h1>
+  <p>Webrings link Homesteads that share an interest. Some are started by Webmasters. Others are found by The Ringmaster. <a href="{{ url_for('rings.ringmaster') }}">Visit The Ringmaster</a>.</p>
+  {% if rings %}
+  <table class="status-table">
+    <caption class="small">Active Webrings</caption>
+    <thead><tr><th scope="col">Webring</th><th scope="col">About</th><th scope="col">Homesteads</th><th scope="col">Found by</th></tr></thead>
+    <tbody>
+    {% for row in rings %}
+      <tr>
+        <td><a href="{{ url_for('rings.detail', ring_id=row.webring.id) }}"><strong>{{ row.webring.name }}</strong></a></td>
+        <td>{{ row.webring.description }}</td>
+        <td>{{ row.count }}</td>
+        <td>{% if row.webring.origin == 'ai' %}<span class="ring-badge">Discovered by AI</span>{% else %}A Webmaster{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No Webrings yet. <a href="{{ url_for('rings.ringmaster') }}">Start one!</a></p>
+  {% endif %}
+</section>
+{% endblock %}
